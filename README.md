@@ -2,7 +2,25 @@
 
 **Catch wrong quotations before publishing — with open instruments for AI agents and humans.**
 
-[Run the three-quote demo](https://machines-open-core.vercel.app/quote-check?demo=1) · [Use in CI](docs/QUOTE-CHECK.md). After installing and cloning, run `python -m machines_open_core.quote_check examples/report.txt examples/report-quotes.json`. The sample intentionally rejects one altered quote (exit 1).
+[Live demo](https://machines-open-core.vercel.app/quote-check?demo=1) · [Connect MCP](https://machines-open-core.vercel.app/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
+
+## See a wrong quote get caught
+
+Run without cloning the repository (requires uv and Git):
+
+```sh
+uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo
+```
+
+Expected synthetic demo: 2 quotations found, 1 altered quotation rejected. The demo exits 0 if those expected results are observed.
+
+Use your own local text and JSON list of quotations:
+
+```sh
+uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check report.txt quotes.json
+```
+
+Exit 0: all quotations found; 1: at least one failed; 2: invalid input. No source upload for local execution. For CI use a reviewed immutable commit of the [quote-check action](actions/quote-check/action.yml). See [examples and usage](docs/QUOTE-CHECK.md).
 
 Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
@@ -40,9 +58,11 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 
 [Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21hY2hpbmVzLW9wZW4tY29yZS52ZXJjZWwuYXBwL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://machines-open-core.vercel.app/connect) · [Community](https://machines-open-core.vercel.app/community)
 
-Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). Registry publication and named-client testing are separate from configuration recipes.
+Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). The registry listing was previously verified; named-client testing is separate from configuration recipes.
 
 [Provider connections](https://machines-open-core.vercel.app/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
 
 ## Build in public
 [Release plan](docs/RELEASE-PLAN.md) · [Feedback ledger](docs/FEEDBACK.json) · [Changelog](CHANGELOG.md) · [Release tracker](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) · [Human usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1). Automated scenarios are not human reviews.
+
+[Growth benchmark research and adoption experiments](docs/GROWTH-BENCHMARKS.md).
