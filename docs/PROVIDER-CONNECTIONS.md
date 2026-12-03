@@ -1,2 +1,5 @@
 # Provider connections
 Use official provider integrations in the agent client alongside MACHINES. Gmail: https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server ; Workspace: https://developers.google.com/workspace/guides/configure-mcp-servers/ ; Gemini: https://ai.google.dev/gemini-api/docs ; Salesforce: https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html . No direct account OAuth or provider token storage is enabled by MACHINES. Provider access, permission, quotas and charges are separate. Local file import accepts TXT, Markdown, HTML, JSON up to 120 KB and does not send the content until Run is selected. Hosted execution is for nonconfidential input. PDF/EPUB not supported.
+
+## Gemini CLI
+Merge into existing settings.json: `{"mcpServers":{"machines":{"httpUrl":"https://machines-open-core.vercel.app/mcp"}}}`. See https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html. This is a configuration recipe; no named-client acceptance claim.
