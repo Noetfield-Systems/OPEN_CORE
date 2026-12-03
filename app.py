@@ -15,14 +15,18 @@ from machines_open_core.mcp_server import server
 
 ROOT=Path(__file__).resolve().parent
 LIMIT=262144
-manager=StreamableHTTPSessionManager(app=server, json_response=True, stateless=True, security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=["machines-open-core.vercel.app","localhost:*","127.0.0.1:*","testserver"],allowed_origins=["https://machines-open-core.vercel.app","http://localhost:*","http://127.0.0.1:*"]))
+def new_manager():
+    return StreamableHTTPSessionManager(app=server, json_response=True, stateless=True, security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=["machines-open-core.vercel.app","localhost:*","127.0.0.1:*","testserver"],allowed_origins=["https://machines-open-core.vercel.app","http://localhost:*","http://127.0.0.1:*"]))
 @asynccontextmanager
 async def lifespan(app):
+    manager=new_manager()
+    app.state.mcp_manager=manager
     async with manager.run():
         yield
 app=FastAPI(title="MACHINES Open Core API",version="0.1.0a2",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
+        manager=scope["app"].state.mcp_manager
         if scope["method"]=="POST":
             chunks=[];size=0
             while True:
@@ -55,7 +59,7 @@ def example(machine:str):
     names={"quote_integrity":"quote","outreach_signal_review":"signals","opportunity_cost":"economics"}
     if machine not in names:raise HTTPException(404,"Unknown machine")
     return json.loads((ROOT/"examples"/(names[machine]+".json")).read_text())
-@app.post("/api/run/{machine}",responses={400:{"description":"Invalid input"},404:{"description":"Unknown machine"},413:{"description":"Payload too large"}})
+@app.post("/api/run/{machine}",openapi_extra={"requestBody":{"required":True,"content":{"application/json":{"schema":{"type":"object","required":["inputs"],"properties":{"inputs":{"type":"object"}}}}}}},responses={400:{"description":"Invalid input"},404:{"description":"Unknown machine"},413:{"description":"Payload too large"}})
 async def run(machine:str,request:Request):
     if machine not in TOOLS:raise HTTPException(404,"Unknown machine")
     parts=[];size=0
