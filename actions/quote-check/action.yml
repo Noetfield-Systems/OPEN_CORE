@@ -1,0 +1,40 @@
+name: MACHINES quote check
+description: Verify exact quotations in a local source file before publication
+inputs:
+  source-file:
+    description: UTF-8 source file in the caller workspace
+    required: true
+  quotes-file:
+    description: JSON array of exact quotations in the caller workspace
+    required: true
+  expected-sha256:
+    description: Optional independently supplied SHA-256 of decoded source text
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        SOURCE_FILE: ${{ inputs.source-file }}
+        QUOTES_FILE: ${{ inputs.quotes-file }}
+        EXPECTED_SHA: ${{ inputs.expected-sha256 }}
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet "$GITHUB_ACTION_PATH/../.."
+        args=("$SOURCE_FILE" "$QUOTES_FILE")
+        if [ -n "$EXPECTED_SHA" ]; then args+=(--expected-sha256 "$EXPECTED_SHA"); fi
+        # Do not print quotation text or surrounding context in CI logs.
+        receipt="$(mktemp)"
+        trap 'rm -f "$receipt"' EXIT
+        set +e
+        machines-quote-check "${args[@]}" > "$receipt" 2>/dev/null
+        code=$?
+        set -e
+        if [ "$code" -eq 2 ]; then echo "Invalid quotation check input"; exit 2; fi
+        if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then exit "$code"; fi
+        python -c 'import json,sys; r=json.load(open(sys.argv[1])); print("Quote check: {found}/{checked} found, {failed} failed".format(**r))' "$receipt"
+        exit "$code"

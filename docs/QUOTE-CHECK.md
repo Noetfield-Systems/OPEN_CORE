@@ -15,3 +15,20 @@ In GitHub Actions, install the package from a reviewed pinned commit, then run t
 
 ## API and MCP
 POST /api/quote-check with {"text":"source","quotes":["one","two"]}. Optional expected_sha256. Existing quote_integrity remains available via MCP. Structured MCP output is returned alongside legacy text content, with declared output schemas.
+
+## No-clone quickstart
+With uv and Git installed:
+```sh
+uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo
+```
+The built-in synthetic demo succeeds if two exact quotes are found and one alteration is rejected. Real checks exit 1 for any rejected quote. The command preserves UTF-8 line endings for source hashes. Pin a reviewed commit for reproducibility.
+
+## Reusable GitHub Action
+```yaml
+# Place in a caller workflow after checkout. Replace REVIEWED_COMMIT_SHA.
+- uses: Noetfield-Systems/OPEN_CORE/actions/quote-check@REVIEWED_COMMIT_SHA
+  with:
+    source-file: report.txt
+    quotes-file: quotes.json
+```
+Runs in the caller's runner, logs only aggregate counts, fails on rejected quotations. The action is tested against known passing and failing examples in this repository; external adoption is not yet established. [Agent skill](../skills/quote-check/SKILL.md).

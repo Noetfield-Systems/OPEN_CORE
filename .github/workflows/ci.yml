@@ -16,6 +16,32 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: machines quote_integrity examples/quote.json
       - run: python benchmarks/run.py
+      - run: python benchmarks/quote_workflow.py
+      - name: Built-in no-clone demo
+        run: |
+          machines-quote-check --demo > /tmp/demo.json
+          python -c 'import json; r=json.load(open("/tmp/demo.json")); assert (r["found"],r["failed"])==(2,1)'
+      - name: Isolated uv tool install
+        run: |
+          python -m pip install uv
+          uvx --from . machines-quote-check --demo
+      - name: Reusable action positive case
+        uses: ./actions/quote-check
+        with:
+          source-file: examples/report.txt
+          quotes-file: examples/report-quotes-pass.json
+      - name: Reusable action negative case
+        id: quote_negative
+        continue-on-error: true
+        uses: ./actions/quote-check
+        with:
+          source-file: examples/report.txt
+          quotes-file: examples/report-quotes.json
+      - name: Assert CI rejects altered quote
+        if: always()
+        env:
+          OUTCOME: ${{ steps.quote_negative.outcome }}
+        run: test "$OUTCOME" = failure
       - name: Quote check CI example (expected rejection)
         run: |
           set +e

@@ -32,10 +32,18 @@ def check_quotes(text, quotes, expected_sha256=None):
 
 def main():
     p=argparse.ArgumentParser(description="Check quotations before publication. Exit 1 if any exact quotation fails.")
-    p.add_argument("source",type=Path);p.add_argument("quotes",type=Path,help="JSON array of strings");p.add_argument("--expected-sha256")
+    p.add_argument("source",type=Path,nargs="?");p.add_argument("quotes",type=Path,nargs="?",help="JSON array of strings");p.add_argument("--expected-sha256");p.add_argument("--demo",action="store_true",help="Run a built-in synthetic example; exit 0 if expected results are observed")
     args=p.parse_args()
+    if args.demo:
+        if args.source or args.quotes or args.expected_sha256:
+            p.error("--demo cannot be combined with source, quotes or digest")
+        r=check_quotes("Quarterly update (synthetic example)\nRevenue grew 12% year over year.\nOperating costs fell 4%.",["Revenue grew 12% year over year.","Operating costs fell 4%.","Revenue grew 21% year over year."])
+        print(json.dumps(r,ensure_ascii=False,indent=2))
+        return 0 if (r["found"],r["failed"])==(2,1) else 1
+    if not args.source or not args.quotes:
+        p.error("source and quotes are required unless --demo is used")
     try:
-        r=check_quotes(args.source.read_text(encoding="utf-8"),json.loads(args.quotes.read_text(encoding="utf-8")),args.expected_sha256)
+        r=check_quotes(args.source.read_bytes().decode("utf-8"),json.loads(args.quotes.read_text(encoding="utf-8")),args.expected_sha256)
     except (ValueError,OSError,UnicodeError) as e:
         print(str(e),file=sys.stderr);return 2
     print(json.dumps(r,ensure_ascii=False,indent=2))
