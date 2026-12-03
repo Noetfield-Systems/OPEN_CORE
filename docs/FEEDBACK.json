@@ -216,11 +216,13 @@
       "release": "R1/R2",
       "priority": "P0",
       "acceptance": "One-click three-quote example, exact locations, editable own-source check, local CI with failing exit, structured MCP output matching REST and legacy text; five independent developers complete and reuse",
-      "status": "implemented_pending_verification",
-      "fix_commit": null,
-      "released_version": null,
-      "retest_evidence": null,
-      "external_feedback_url": null
+      "status": "technical_verified_external_adoption_open",
+      "fix_commit": "2e45dd931b3feb3faddb6e76a8b5e1952473d754",
+      "released_version": "0.1.0a3",
+      "retest_evidence": "https://github.com/Noetfield-Systems/OPEN_CORE/actions/runs/47229912525",
+      "external_feedback_url": null,
+      "technical_followup": "https://github.com/Noetfield-Systems/OPEN_CORE/actions/runs/47231581717",
+      "remaining": "Five independent developer sessions, own-document errors caught and repeat use not yet verified."
     }
   ]
 }
