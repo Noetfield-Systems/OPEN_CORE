@@ -26,3 +26,10 @@ python benchmarks/run.py
 ## Hosted alpha
 
 The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/openapi.json`, `/mcp` (stateless Streamable HTTP), and `/llms.txt`. The public alpha accepts bounded nonconfidential inputs; use the local SDK for sensitive material. To run locally: `pip install -e '.[web]'` then `uvicorn app:app`. No marketplace approvals, paid plans, external benchmark parity or production verification are claimed.
+
+## Documentation
+- [Product & use cases](docs/PRODUCT.md)
+- [Quickstart](docs/QUICKSTART.md)
+- [Machine reference and schemas](docs/MACHINES.md)
+- [MCP integration guide](docs/INTEGRATIONS.md)
+- [Benchmark evidence and evaluation methodology](docs/EVALUATION.md)
