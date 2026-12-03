@@ -1,6 +1,8 @@
 # MACHINES / OPEN_CORE
 
-**Specialized instruments for AI agents and humans.**
+**Catch wrong quotations before publishing — with open instruments for AI agents and humans.**
+
+[Run the three-quote demo](https://machines-open-core.vercel.app/quote-check?demo=1) · [Use in CI](docs/QUOTE-CHECK.md). After installing and cloning, run `python -m machines_open_core.quote_check examples/report.txt examples/report-quotes.json`. The sample intentionally rejects one altered quote (exit 1).
 
 Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
