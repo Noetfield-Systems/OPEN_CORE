@@ -12,6 +12,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.routing import Route
 from machines_open_core import SPEC, invoke, TOOLS
 from machines_open_core.mcp_server import server
+from machines_open_core.quote_check import check_quotes
 
 ROOT=Path(__file__).resolve().parent
 LIMIT=262144
@@ -51,7 +52,7 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
@@ -74,6 +75,20 @@ async def run(machine:str,request:Request):
         return JSONResponse({"machine":machine,"result":result,"status":"public-alpha"},headers={"Cache-Control":"no-store"})
     except (ValueError,KeyError,TypeError,ValidationError):
         raise HTTPException(400,"Invalid input; see machine schema") from None
+@app.post("/api/quote-check")
+async def quote_check(request:Request):
+    parts=[];size=0
+    async for part in request.stream():
+        size+=len(part)
+        if size>LIMIT:raise HTTPException(413,"Payload too large")
+        parts.append(part)
+    try:
+        data=json.loads(b"".join(parts))
+        if not isinstance(data,dict) or not {"text","quotes"}<=set(data) or set(data)-{"text","quotes","expected_sha256"}:
+            raise ValueError("Provide source text and quotations")
+        return JSONResponse(check_quotes(**data),headers={"Cache-Control":"no-store"})
+    except (ValueError,TypeError,UnicodeError) as e:
+        raise HTTPException(400,str(e)) from None
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
 @app.get("/.well-known/machines.json")
@@ -81,6 +96,7 @@ def discovery():return {"name":"MACHINES","version":"0.1.0a3","status":"public-a
 @app.get("/",include_in_schema=False)
 @app.get("/catalog",include_in_schema=False)
 @app.get("/playground",include_in_schema=False)
+@app.get("/quote-check",include_in_schema=False)
 @app.get("/docs",include_in_schema=False)
 @app.get("/integrations",include_in_schema=False)
 @app.get("/benchmarks",include_in_schema=False)
