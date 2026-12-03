@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — developer adoption
+- Added one-command local demo, reusable CI action, portable quote-check agent skill, workflow feedback template and reproducible fixed-case benchmark. See [20 project growth benchmarks](docs/GROWTH-BENCHMARKS.md). Verification and independent adoption are tracked separately.
+
 ## Unreleased — quotation workflow and public release program
 - Founder-relayed Dot feedback (AI agent, not a human review): prioritized a three-quote check, source locations, CI example and structured MCP output. Implementation under verification; external developer validation remains open.
 - Published [release plan](docs/RELEASE-PLAN.md), [15 findings](docs/FEEDBACK.json), [tracker #2](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) and [human study #1](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1).
