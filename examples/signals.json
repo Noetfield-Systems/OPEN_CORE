@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-03",
+  "rows": [
+    {
+      "id": "synthetic-buyer",
+      "relationship": "buyer",
+      "signals": [
+        {
+          "id": "1",
+          "kind": "buyer_request",
+          "scope": "named_workflow",
+          "source_ref": "synthetic:1",
+          "observed_on": "2026-12-01",
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}

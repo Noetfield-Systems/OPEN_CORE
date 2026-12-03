@@ -1,0 +1,22 @@
+name: MACHINES local instrument
+description: Execute a bounded machine on a JSON file
+inputs:
+  machine:
+    required: true
+    description: Machine identifier
+  input-file:
+    required: true
+    description: Input JSON file
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        MACHINE: ${{ inputs.machine }}
+        INPUT_FILE: ${{ inputs.input-file }}
+      run: |
+        python -m pip install "$GITHUB_ACTION_PATH"
+        machines "$MACHINE" "$INPUT_FILE"

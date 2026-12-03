@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "machines-open-core"
+version = "0.1.0a1"
+requires-python = ">=3.11"
+description = "Local instruments for AI agents"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+dependencies = ["jsonschema>=4.23,<5"]
+[project.optional-dependencies]
+mcp = ["mcp>=1.9,<2"]
+[project.scripts]
+machines = "machines_open_core.cli:main"
+machines-mcp = "machines_open_core.mcp_server:main"
+[tool.setuptools.packages.find]
+include = ["machines_open_core*"]
+[tool.setuptools.package-data]
+machines_open_core = ["spec.json"]

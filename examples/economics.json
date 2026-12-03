@@ -1,0 +1,16 @@
+{
+  "founder_hour_value_usd": "50",
+  "rows": [
+    {
+      "id": "a",
+      "source_refs": [
+        "synthetic:a"
+      ],
+      "conditional_net_cash_usd": "1000",
+      "founder_hours": "2",
+      "incremental_execution_cost_usd": "10",
+      "scenario_probability": "0.5",
+      "days_to_cash": 7
+    }
+  ]
+}
