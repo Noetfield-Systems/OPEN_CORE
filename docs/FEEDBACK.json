@@ -208,6 +208,19 @@
       "released_version": null,
       "retest_evidence": null,
       "external_feedback_url": null
+    },
+    {
+      "id": "DOT-01",
+      "origin": "Founder-relayed AI agent Dot report (not human feedback; underlying receipts not independently inspected)",
+      "finding": "MCP discovery and execution reportedly successful; no clear return-use workflow; structuredContent absent",
+      "release": "R1/R2",
+      "priority": "P0",
+      "acceptance": "One-click three-quote example, exact locations, editable own-source check, local CI with failing exit, structured MCP output matching REST and legacy text; five independent developers complete and reuse",
+      "status": "implemented_pending_verification",
+      "fix_commit": null,
+      "released_version": null,
+      "retest_evidence": null,
+      "external_feedback_url": null
     }
   ]
 }

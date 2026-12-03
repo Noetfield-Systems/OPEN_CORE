@@ -9,7 +9,7 @@ def request(path,body=None,headers=None):
 for attempt in range(12):
     try:
         health=request("/api/health")
-        if health["version"]=="0.1.0a3" and health["machines"]==6:break
+        if health["version"]=="0.1.0a3" and health["machines"]==6 and health.get("quote_check") is True:break
     except Exception:pass
     time.sleep(10)
 else:raise RuntimeError("Expected production version not available")
@@ -24,5 +24,10 @@ for i,t in enumerate(listed,3):
     rpc=request("/mcp",{"jsonrpc":"2.0","id":i,"method":"tools/call","params":{"name":name,"arguments":data}},h)["result"]
     assert not rpc.get("isError"),rpc
     assert json.loads(rpc["content"][0]["text"])==rest,name
+    assert rpc["structuredContent"]==rest,name
     print("PUBLIC_REST_MCP_MATCH",name)
 print("PUBLIC_PROTOCOL_ACCEPTANCE 6/6")
+
+r=request("/api/quote-check",{"text":"A. B.","quotes":["A.","B.","C."]})
+assert r["found"]==2 and r["failed"]==1 and r["quotes"][0]["location"]["line"]==1
+print("PUBLIC_QUOTE_CHECK 2 found / 1 rejected")

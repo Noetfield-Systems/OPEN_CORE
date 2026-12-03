@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class HTTP(unittest.TestCase):
     def test_site_and_catalog(self):
         with TestClient(app) as c:
-            for path in ["/","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/assets/site.css","/assets/site.js","/llms.txt","/.well-known/machines.json","/api/openapi.json","/api/health"]:
+            for path in ["/","/quote-check","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/assets/site.css","/assets/site.js","/llms.txt","/.well-known/machines.json","/api/openapi.json","/api/health"]:
                 self.assertEqual(c.get(path).status_code,200,path)
             self.assertEqual(len(c.get("/api/machines").json()["machines"]),6)
     def test_all_machines(self):
@@ -28,4 +28,10 @@ class HTTP(unittest.TestCase):
             self.assertEqual(r.status_code,200,r.text);self.assertEqual(len(r.json()["result"]["tools"]),6)
             sample=c.get("/api/examples/quote_integrity").json()
             r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"quote_integrity","arguments":sample}})
-            self.assertEqual(r.status_code,200,r.text);self.assertTrue(json.loads(r.json()["result"]["content"][0]["text"])["local_integrity"])
+            self.assertEqual(r.status_code,200,r.text);self.assertTrue(json.loads(r.json()["result"]["content"][0]["text"])["local_integrity"]);self.assertEqual(r.json()["result"]["structuredContent"],json.loads(r.json()["result"]["content"][0]["text"]))
+
+    def test_quote_check(self):
+        with TestClient(app) as c:
+            r=c.post("/api/quote-check",json={"text":"A. B.","quotes":["A.","B.","C."]})
+            self.assertEqual(r.status_code,200,r.text);self.assertEqual(r.json()["found"],2);self.assertEqual(r.json()["failed"],1)
+            self.assertEqual(c.post("/api/quote-check",json={"text":"A","quotes":[]}).status_code,400)

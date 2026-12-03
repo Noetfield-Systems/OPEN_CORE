@@ -1,0 +1,44 @@
+"""Batch quotation containment using the existing quote_integrity instrument."""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from .core import quote_integrity
+
+def check_quotes(text, quotes, expected_sha256=None):
+    if not isinstance(text,str) or not text or len(text)>1000000:
+        raise ValueError("Source must be nonempty text, at most 1 million characters")
+    if not isinstance(quotes,list) or not 1<=len(quotes)<=30:
+        raise ValueError("Provide 1 to 30 quotations")
+    if any(not isinstance(q,str) or not q.strip() or len(q)>10000 for q in quotes):
+        raise ValueError("Each quotation must be nonblank text, at most 10000 characters")
+    digest=hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if expected_sha256 is not None and (not isinstance(expected_sha256,str) or len(expected_sha256)!=64 or any(c not in "0123456789abcdef" for c in expected_sha256)):
+        raise ValueError("Expected SHA-256 must contain 64 lowercase hex characters")
+    expected=expected_sha256 if expected_sha256 is not None else digest
+    rows=[]
+    for q in quotes:
+        result=quote_integrity(text,q,expected)
+        pos=text.find(q)
+        location=None
+        if pos>=0:
+            end=pos+len(q)
+            location={"start":pos,"end":end,"line":text.count("\n",0,pos)+1,
+                      "before":text[max(0,pos-100):pos],"match":text[pos:end],"after":text[end:end+100]}
+        rows.append({"quote":q,"status":"found" if result["local_integrity"] else "digest_mismatch" if not result["digest_matches"] else "not_found","location":location,"normalized_match":result["normalized_quote_matches"]})
+    found=sum(r["status"]=="found" for r in rows)
+    return {"source_sha256":digest,"digest_origin":"caller_supplied" if expected_sha256 is not None else "computed_from_supplied_text","digest_matches":digest==expected,"checked":len(rows),"found":found,"failed":len(rows)-found,"quotes":rows,"limitations":["Exact containment only, not semantic support or source authenticity. A digest computed from the input is not independent provenance.","Offsets are Unicode code-point indices; only the first exact occurrence is shown."]}
+
+def main():
+    p=argparse.ArgumentParser(description="Check quotations before publication. Exit 1 if any exact quotation fails.")
+    p.add_argument("source",type=Path);p.add_argument("quotes",type=Path,help="JSON array of strings");p.add_argument("--expected-sha256")
+    args=p.parse_args()
+    try:
+        r=check_quotes(args.source.read_text(encoding="utf-8"),json.loads(args.quotes.read_text(encoding="utf-8")),args.expected_sha256)
+    except (ValueError,OSError,UnicodeError) as e:
+        print(str(e),file=sys.stderr);return 2
+    print(json.dumps(r,ensure_ascii=False,indent=2))
+    return 1 if r["failed"] else 0
+
+if __name__=="__main__":raise SystemExit(main())

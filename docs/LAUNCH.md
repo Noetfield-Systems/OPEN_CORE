@@ -4,11 +4,11 @@ Audience: research-agent builders, RAG engineers, coding-agent developers, and M
 
 ## Show HN draft (publish after public smoke passes)
 
-Show HN: MACHINES – six open-core instruments for AI agents via MCP
+Show HN: MACHINES – catch wrong quotations before publication
 
-I’m building a local-first collection of inspectable tools for agents: document snapshots, quote integrity, entity candidates, vector ranking, commercial signal rules and opportunity-cost scenarios. The same Python implementation is callable through CLI, REST and MCP. The project is in Alpha; I’d like feedback on which evidence workflow actually saves you time. Try the playground or use the MCP endpoint with your existing client.
+Try a report with two real quotations and one altered number. The quote check shows exact source locations and rejects the altered quote; it can run in your CI. I’m building a local-first collection of inspectable tools for agents: document snapshots, quote integrity, entity candidates, vector ranking, commercial signal rules and opportunity-cost scenarios. The same Python implementation is callable through CLI, REST and MCP. The project is in Alpha; I’d like feedback on which evidence workflow actually saves you time. Try the playground or use the MCP endpoint with your existing client.
 
-https://machines-open-core.vercel.app
+https://machines-open-core.vercel.app/quote-check?demo=1
 https://github.com/Noetfield-Systems/OPEN_CORE
 
 ## LinkedIn draft
