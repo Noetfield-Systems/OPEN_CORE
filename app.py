@@ -86,5 +86,6 @@ def discovery():return {"name":"MACHINES","version":"0.1.0a3","status":"public-a
 @app.get("/benchmarks",include_in_schema=False)
 @app.get("/connect",include_in_schema=False)
 @app.get("/community",include_in_schema=False)
+@app.get("/connections",include_in_schema=False)
 def page():return FileResponse(ROOT/"web"/"index.html")
 app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")

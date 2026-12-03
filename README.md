@@ -39,3 +39,5 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 [Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21hY2hpbmVzLW9wZW4tY29yZS52ZXJjZWwuYXBwL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://machines-open-core.vercel.app/connect) · [Community](https://machines-open-core.vercel.app/community)
 
 Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). Registry publication and named-client testing are separate from configuration recipes.
+
+[Provider connections](https://machines-open-core.vercel.app/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
