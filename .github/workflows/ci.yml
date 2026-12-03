@@ -16,6 +16,14 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: machines quote_integrity examples/quote.json
       - run: python benchmarks/run.py
+      - name: Quote check CI example (expected rejection)
+        run: |
+          set +e
+          python -m machines_open_core.quote_check examples/report.txt examples/report-quotes.json > /tmp/quote-check.json
+          code=$?
+          set -e
+          test "$code" = 1
+          python -c 'import json; r=json.load(open("/tmp/quote-check.json")); assert r["found"]==2 and r["failed"]==1'
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - name: Desktop and mobile browser journeys
