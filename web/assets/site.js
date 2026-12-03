@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const paths=["home","catalog","playground","docs","integrations","benchmarks","connect","community","connections"];
+const paths=["home","catalog","playground","docs","integrations","benchmarks","connect","community","connections","quote-check"];
 const route=location.pathname.replace(/^\//,"")||"home";
 for(const p of paths)$(p).hidden=p!==route;
 document.querySelectorAll(".navlinks a").forEach(a=>{if(a.pathname===location.pathname)a.setAttribute("aria-current","page")});
