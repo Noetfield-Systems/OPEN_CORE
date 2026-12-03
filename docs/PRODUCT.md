@@ -1,6 +1,6 @@
 # Product and use cases
 
-MACHINES is a local-first, callable instrument layer for developers building agents, RAG and evidence-based workflows. It complements retrieval tools and evaluation frameworks rather than replacing them. Public Alpha offers three bounded operations: quote integrity, structured commercial signal review and conditional opportunity cost. See the [machine reference](MACHINES.md) for actual capabilities.
+MACHINES is a local-first, callable instrument layer for developers building agents, RAG and evidence-based workflows. It complements retrieval tools and evaluation frameworks rather than replacing them. Public Alpha offers six bounded operations: document snapshots, quote integrity, entity candidates, vector retrieval, structured commercial signal review and conditional opportunity cost. See the [machine reference](MACHINES.md) for actual capabilities.
 
 **Primary users:** AI/RAG engineers and research workflow developers who need a cheap, inspectable integrity check. **Secondary users:** teams comparing conditional economic scenarios and commercial evidence. Research organizations, agent-framework maintainers and tooling platforms are potential users or integration partners, not confirmed customers.
 
