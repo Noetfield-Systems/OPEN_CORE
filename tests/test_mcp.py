@@ -8,4 +8,4 @@ class MCP(unittest.IsolatedAsyncioTestCase):
             async with ClientSession(read,write) as session:
                 await session.initialize();self.assertEqual(len((await session.list_tools()).tools),6)
                 data=json.loads((Path(__file__).resolve().parents[1]/"examples"/"quote.json").read_text())
-                result=await session.call_tool("quote_integrity",data);self.assertFalse(result.isError);self.assertTrue(json.loads(result.content[0].text)["local_integrity"])
+                result=await session.call_tool("quote_integrity",data);self.assertFalse(result.isError);self.assertTrue(json.loads(result.content[0].text)["local_integrity"]);self.assertEqual(result.structuredContent,json.loads(result.content[0].text))
