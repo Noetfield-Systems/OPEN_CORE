@@ -1,0 +1,31 @@
+import unittest,json
+from pathlib import Path
+from fastapi.testclient import TestClient
+from app import app
+ROOT=Path(__file__).resolve().parents[1]
+class HTTP(unittest.TestCase):
+    def test_site_and_catalog(self):
+        with TestClient(app) as c:
+            for path in ["/","/catalog","/playground","/docs","/integrations","/benchmarks","/assets/site.css","/assets/site.js","/llms.txt","/.well-known/machines.json","/api/openapi.json","/api/health"]:
+                self.assertEqual(c.get(path).status_code,200,path)
+            self.assertEqual(len(c.get("/api/machines").json()["machines"]),3)
+    def test_all_machines(self):
+        with TestClient(app) as c:
+            for name in ["quote_integrity","outreach_signal_review","opportunity_cost"]:
+                d=c.get("/api/examples/"+name).json()
+                r=c.post("/api/run/"+name,json={"inputs":d})
+                self.assertEqual(r.status_code,200,r.text)
+            self.assertEqual(c.post("/api/run/unknown",json={"inputs":{}}).status_code,404)
+            self.assertEqual(c.post("/api/run/quote_integrity",json={"inputs":{}}).status_code,400)
+            self.assertEqual(c.post("/api/run/quote_integrity",content=b"x"*262145).status_code,413)
+    def test_mcp_http(self):
+        with TestClient(app) as c:
+            h={"Accept":"application/json, text/event-stream","Content-Type":"application/json"}
+            r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"integration-test","version":"1"}}})
+            self.assertEqual(r.status_code,200,r.text)
+            h["MCP-Protocol-Version"]=r.json()["result"]["protocolVersion"]
+            r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":2,"method":"tools/list"})
+            self.assertEqual(r.status_code,200,r.text);self.assertEqual(len(r.json()["result"]["tools"]),3)
+            sample=c.get("/api/examples/quote_integrity").json()
+            r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"quote_integrity","arguments":sample}})
+            self.assertEqual(r.status_code,200,r.text);self.assertTrue(json.loads(r.json()["result"]["content"][0]["text"])["local_integrity"])

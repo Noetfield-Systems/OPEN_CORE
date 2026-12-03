@@ -1,0 +1,84 @@
+"""One serverless application using the existing SDK, not a second engine."""
+import json
+from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from jsonschema.exceptions import ValidationError
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.routing import Route
+from machines_open_core import SPEC, invoke, TOOLS
+from machines_open_core.mcp_server import server
+
+ROOT=Path(__file__).resolve().parent
+LIMIT=262144
+manager=StreamableHTTPSessionManager(app=server, json_response=True, stateless=True, security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=["machines-open-core.vercel.app","localhost:*","127.0.0.1:*","testserver"],allowed_origins=["https://machines-open-core.vercel.app","http://localhost:*","http://127.0.0.1:*"]))
+@asynccontextmanager
+async def lifespan(app):
+    async with manager.run():
+        yield
+app=FastAPI(title="MACHINES Open Core API",version="0.1.0a2",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
+class BoundedMCP:
+    async def __call__(self,scope,receive,send):
+        if scope["method"]=="POST":
+            chunks=[];size=0
+            while True:
+                event=await receive()
+                if event["type"]=="http.disconnect":return
+                chunk=event.get("body",b"");size+=len(chunk)
+                if size>LIMIT:
+                    await JSONResponse({"error":"payload too large"},status_code=413)(scope,receive,send);return
+                chunks.append(chunk)
+                if not event.get("more_body"):break
+            body=b"".join(chunks);done=False
+            async def replay():
+                nonlocal done
+                if not done:
+                    done=True
+                    return {"type":"http.request","body":body,"more_body":False}
+                return await receive()
+            await manager.handle_request(scope,replay,send)
+        else: await manager.handle_request(scope,receive,send)
+app.router.routes.append(Route("/mcp",BoundedMCP(),methods=["POST","GET","DELETE"]))
+class Invocation(BaseModel):
+    inputs:dict
+
+@app.get("/api/health")
+def health():return {"status":"ok","version":"0.1.0a2","machines":len(TOOLS),"production_verified":False}
+@app.get("/api/machines")
+def catalog():return SPEC
+@app.get("/api/examples/{machine}")
+def example(machine:str):
+    names={"quote_integrity":"quote","outreach_signal_review":"signals","opportunity_cost":"economics"}
+    if machine not in names:raise HTTPException(404,"Unknown machine")
+    return json.loads((ROOT/"examples"/(names[machine]+".json")).read_text())
+@app.post("/api/run/{machine}",responses={400:{"description":"Invalid input"},404:{"description":"Unknown machine"},413:{"description":"Payload too large"}})
+async def run(machine:str,request:Request):
+    if machine not in TOOLS:raise HTTPException(404,"Unknown machine")
+    parts=[];size=0
+    async for part in request.stream():
+        size+=len(part)
+        if size>LIMIT:raise HTTPException(413,"Payload too large")
+        parts.append(part)
+    try:
+        payload=json.loads(b"".join(parts))
+        if not isinstance(payload,dict) or set(payload)!={"inputs"}:raise ValueError("Expected inputs object")
+        result=invoke(machine,payload["inputs"])
+        return JSONResponse({"machine":machine,"result":result,"status":"public-alpha"},headers={"Cache-Control":"no-store"})
+    except (ValueError,KeyError,TypeError,ValidationError):
+        raise HTTPException(400,"Invalid input; see machine schema") from None
+@app.get("/llms.txt",response_class=PlainTextResponse)
+def llms():return (ROOT/"web"/"llms.txt").read_text()
+@app.get("/.well-known/machines.json")
+def discovery():return {"name":"MACHINES","version":"0.1.0a2","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
+@app.get("/",include_in_schema=False)
+@app.get("/catalog",include_in_schema=False)
+@app.get("/playground",include_in_schema=False)
+@app.get("/docs",include_in_schema=False)
+@app.get("/integrations",include_in_schema=False)
+@app.get("/benchmarks",include_in_schema=False)
+def page():return FileResponse(ROOT/"web"/"index.html")
+app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")

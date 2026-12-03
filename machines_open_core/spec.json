@@ -29,12 +29,20 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "actual_sha256",
+          "digest_matches",
+          "exact_quote_matches",
+          "normalized_quote_matches",
+          "local_integrity",
+          "limitations"
+        ]
       },
       "limitations": [
         "No external source, authorship, freshness or semantic truth verification."
       ],
-      "version": "0.1.0a1",
+      "version": "0.1.0a2",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -42,7 +50,9 @@
       "execution": [
         "python",
         "cli",
-        "mcp-stdio"
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
       ],
       "local_service_fee_usd": 0,
       "measured_runtime_cost": null
@@ -165,12 +175,17 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "rows",
+          "policy",
+          "independent_verification"
+        ]
       },
       "limitations": [
         "Caller labels and source references are not independently verified. No buyer or budget confirmation or contact authority."
       ],
-      "version": "0.1.0a1",
+      "version": "0.1.0a2",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -178,7 +193,9 @@
       "execution": [
         "python",
         "cli",
-        "mcp-stdio"
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
       ],
       "local_service_fee_usd": 0,
       "measured_runtime_cost": null
@@ -265,12 +282,17 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "rows",
+          "basis",
+          "independent_verification"
+        ]
       },
       "limitations": [
         "Caller probabilities are uncalibrated; not a forecast or actual cash."
       ],
-      "version": "0.1.0a1",
+      "version": "0.1.0a2",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -278,7 +300,9 @@
       "execution": [
         "python",
         "cli",
-        "mcp-stdio"
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
       ],
       "local_service_fee_usd": 0,
       "measured_runtime_cost": null

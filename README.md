@@ -2,7 +2,7 @@
 
 **Specialized instruments for AI agents and humans.**
 
-Public alpha. Local-first, no account, no API key, no telemetry. Evidence integrity, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
+Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Evidence integrity, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
 ## Install
 
@@ -22,3 +22,7 @@ python -m pip install -e '.[mcp]'
 python -m unittest discover -s tests -v
 python benchmarks/run.py
 ```
+
+## Hosted alpha
+
+The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/openapi.json`, `/mcp` (stateless Streamable HTTP), and `/llms.txt`. The public alpha accepts bounded nonconfidential inputs; use the local SDK for sensitive material. To run locally: `pip install -e '.[web]'` then `uvicorn app:app`. No marketplace approvals, paid plans, external benchmark parity or production verification are claimed.

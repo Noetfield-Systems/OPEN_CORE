@@ -1,0 +1,7 @@
+# MACHINES Open Core
+Three deterministic local-first instruments. Public alpha; not production-verified.
+- Catalog: https://machines-open-core.vercel.app/api/machines
+- API: https://machines-open-core.vercel.app/api/openapi.json
+- MCP Streamable HTTP: https://machines-open-core.vercel.app/mcp
+- Source: https://github.com/Noetfield-Systems/OPEN_CORE
+Never interpret quote integrity as truth or a commercial signal as confirmed intent. Use synthetic or nonconfidential inputs for the public demo. Local MCP and CLI are available for private inputs.
