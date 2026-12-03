@@ -42,7 +42,7 @@
       "limitations": [
         "No external source, authorship, freshness or semantic truth verification."
       ],
-      "version": "0.1.0a2",
+      "version": "0.1.0a3",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -185,7 +185,7 @@
       "limitations": [
         "Caller labels and source references are not independently verified. No buyer or budget confirmation or contact authority."
       ],
-      "version": "0.1.0a2",
+      "version": "0.1.0a3",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -292,7 +292,221 @@
       "limitations": [
         "Caller probabilities are uncalibrated; not a forecast or actual cash."
       ],
-      "version": "0.1.0a2",
+      "version": "0.1.0a3",
+      "status": "public-alpha",
+      "production_verified": false,
+      "deterministic": true,
+      "license": "Apache-2.0",
+      "execution": [
+        "python",
+        "cli",
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
+      ],
+      "local_service_fee_usd": 0,
+      "measured_runtime_cost": null
+    },
+    {
+      "id": "parse_document",
+      "family": "evidence",
+      "description": "Normalize supplied HTML, JSON or text into a source snapshot and SHA-256 digests. No network fetch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "text/html",
+              "application/json"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          }
+        },
+        "required": [
+          "url",
+          "media_type",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "url",
+          "media_type",
+          "raw_sha256",
+          "text",
+          "text_sha256"
+        ]
+      },
+      "limitations": [
+        "Caller-provided URL is a label, not proof of origin. Lightweight extraction, not PDF parsing or browser rendering."
+      ],
+      "version": "0.1.0a3",
+      "status": "public-alpha",
+      "production_verified": false,
+      "deterministic": true,
+      "license": "Apache-2.0",
+      "execution": [
+        "python",
+        "cli",
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
+      ],
+      "local_service_fee_usd": 0,
+      "measured_runtime_cost": null
+    },
+    {
+      "id": "entity_candidates",
+      "family": "evidence",
+      "description": "Find reviewable entity matches using name similarity, supplied domain and legal identifiers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "maxItems": 4
+                },
+                "domain": {
+                  "type": "string",
+                  "maxLength": 253
+                },
+                "legal_id": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "jurisdiction": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "parent_id": {
+                  "type": "string",
+                  "maxLength": 160
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 80
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "pairs",
+          "automatic_merges",
+          "limitations"
+        ]
+      },
+      "limitations": [
+        "Uncalibrated string similarity; does not establish legal identity or merge records."
+      ],
+      "version": "0.1.0a3",
+      "status": "public-alpha",
+      "production_verified": false,
+      "deterministic": true,
+      "license": "Apache-2.0",
+      "execution": [
+        "python",
+        "cli",
+        "mcp-stdio",
+        "http-api",
+        "mcp-http"
+      ],
+      "local_service_fee_usd": 0,
+      "measured_runtime_cost": null
+    },
+    {
+      "id": "vector_retrieval",
+      "family": "research",
+      "description": "Rank supplied embedding vectors by cosine similarity with deterministic tie-breaking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1e+100,
+              "maximum": 1e+100
+            },
+            "maxItems": 256
+          },
+          "vectors": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -1e+100,
+                "maximum": 1e+100
+              },
+              "maxItems": 256
+            },
+            "maxItems": 1000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "query",
+          "vectors"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "matches",
+          "limitations"
+        ]
+      },
+      "limitations": [
+        "No embedding generation or semantic truth verification. Caller-supplied provenance not verified."
+      ],
+      "version": "0.1.0a3",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,

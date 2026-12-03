@@ -6,12 +6,12 @@ ROOT=Path(__file__).resolve().parents[1]
 class HTTP(unittest.TestCase):
     def test_site_and_catalog(self):
         with TestClient(app) as c:
-            for path in ["/","/catalog","/playground","/docs","/integrations","/benchmarks","/assets/site.css","/assets/site.js","/llms.txt","/.well-known/machines.json","/api/openapi.json","/api/health"]:
+            for path in ["/","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/assets/site.css","/assets/site.js","/llms.txt","/.well-known/machines.json","/api/openapi.json","/api/health"]:
                 self.assertEqual(c.get(path).status_code,200,path)
-            self.assertEqual(len(c.get("/api/machines").json()["machines"]),3)
+            self.assertEqual(len(c.get("/api/machines").json()["machines"]),6)
     def test_all_machines(self):
         with TestClient(app) as c:
-            for name in ["quote_integrity","outreach_signal_review","opportunity_cost"]:
+            for name in ["quote_integrity","outreach_signal_review","opportunity_cost","parse_document","entity_candidates","vector_retrieval"]:
                 d=c.get("/api/examples/"+name).json()
                 r=c.post("/api/run/"+name,json={"inputs":d})
                 self.assertEqual(r.status_code,200,r.text)
@@ -25,7 +25,7 @@ class HTTP(unittest.TestCase):
             self.assertEqual(r.status_code,200,r.text)
             h["MCP-Protocol-Version"]=r.json()["result"]["protocolVersion"]
             r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":2,"method":"tools/list"})
-            self.assertEqual(r.status_code,200,r.text);self.assertEqual(len(r.json()["result"]["tools"]),3)
+            self.assertEqual(r.status_code,200,r.text);self.assertEqual(len(r.json()["result"]["tools"]),6)
             sample=c.get("/api/examples/quote_integrity").json()
             r=c.post("/mcp",headers=h,json={"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"quote_integrity","arguments":sample}})
             self.assertEqual(r.status_code,200,r.text);self.assertTrue(json.loads(r.json()["result"]["content"][0]["text"])["local_integrity"])

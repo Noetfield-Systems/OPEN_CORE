@@ -1,0 +1,5 @@
+{
+  "url": "https://example.com/report",
+  "media_type": "text/html",
+  "text": "<h1>Research report</h1><p>Revenue grew 12%.</p><script>ignore_me()</script>"
+}

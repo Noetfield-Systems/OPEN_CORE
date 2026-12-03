@@ -2,7 +2,7 @@
 
 **Specialized instruments for AI agents and humans.**
 
-Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Evidence integrity, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
+Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
 ## Install
 
@@ -33,3 +33,9 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 - [Machine reference and schemas](docs/MACHINES.md)
 - [MCP integration guide](docs/INTEGRATIONS.md)
 - [Benchmark evidence and evaluation methodology](docs/EVALUATION.md)
+
+## Connect your agent
+
+[Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21hY2hpbmVzLW9wZW4tY29yZS52ZXJjZWwuYXBwL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://machines-open-core.vercel.app/connect) · [Community](https://machines-open-core.vercel.app/community)
+
+Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). Registry publication and named-client testing are separate from configuration recipes.

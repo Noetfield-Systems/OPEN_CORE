@@ -1,6 +1,6 @@
-# Machine reference — 0.1.0a2
+# Machine reference — 0.1.0a3
 
-All three public machines are Alpha. No independent semantic or production verification is claimed. Inputs are caller-supplied. See the canonical [machine spec](../machines_open_core/spec.json).
+All six public machines are Alpha. No independent semantic or production verification is claimed. Inputs are caller-supplied. See the canonical [machine spec](../machines_open_core/spec.json).
 
 ## quote_integrity
 
@@ -314,3 +314,75 @@ For founders, engineering teams and analysts: compare mutually exclusive next ac
 **Limitations:** Caller probabilities are uncalibrated; not a forecast or actual cash.
 
 Run: `machines opportunity_cost examples/economics.json` from a cloned repository. HTTP: `POST /api/run/opportunity_cost` with body `{"inputs": <example object>}`. Remote MCP: invoke the tool named `opportunity_cost` with the example object as arguments.
+
+## parse_document
+
+Normalize supplied HTML, JSON or text into a source snapshot and SHA-256 digests. No network fetch.
+
+```json
+{
+  "url": "https://example.com/report",
+  "media_type": "text/html",
+  "text": "<h1>Research report</h1><p>Revenue grew 12%.</p><script>ignore_me()</script>"
+}
+```
+
+Caller-provided URL is a label, not proof of origin. Lightweight extraction, not PDF parsing or browser rendering. Run via CLI, REST or MCP using the same name. Full schema in the Machine Spec.
+
+## entity_candidates
+
+Find reviewable entity matches using name similarity, supplied domain and legal identifiers.
+
+```json
+{
+  "records": [
+    {
+      "id": "a",
+      "name": "Example Labs",
+      "domain": "example.com"
+    },
+    {
+      "id": "b",
+      "name": "Example Labs Inc",
+      "domain": "example.com"
+    },
+    {
+      "id": "c",
+      "name": "Another Company"
+    }
+  ],
+  "threshold": 0.8
+}
+```
+
+Uncalibrated string similarity; does not establish legal identity or merge records. Run via CLI, REST or MCP using the same name. Full schema in the Machine Spec.
+
+## vector_retrieval
+
+Rank supplied embedding vectors by cosine similarity with deterministic tie-breaking.
+
+```json
+{
+  "query": [
+    1,
+    0
+  ],
+  "vectors": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0.8,
+      0.2
+    ]
+  ],
+  "limit": 2
+}
+```
+
+No embedding generation or semantic truth verification. Caller-supplied provenance not verified. Run via CLI, REST or MCP using the same name. Full schema in the Machine Spec.

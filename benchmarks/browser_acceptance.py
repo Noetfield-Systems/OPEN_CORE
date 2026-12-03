@@ -10,18 +10,18 @@ class Browser(unittest.TestCase):
                     page.goto("http://127.0.0.1:8000/")
                     page.get_by_text("Give agents",exact=False).first.wait_for()
                     page.locator("#homecards .card").first.wait_for()
-                    self.assertEqual(page.locator("#homecards .card").count(),3)
+                    self.assertEqual(page.locator("#homecards .card").count(),6)
                     page.goto("http://127.0.0.1:8000/catalog")
                     page.locator("#cards .card").first.wait_for()
                     page.locator("#search").fill("economics")
                     self.assertEqual(page.locator("#cards .card").count(),1)
-                    for name in ["quote_integrity","outreach_signal_review","opportunity_cost"]:
+                    for name in ["quote_integrity","outreach_signal_review","opportunity_cost","parse_document","entity_candidates","vector_retrieval"]:
                         page.goto("http://127.0.0.1:8000/playground?machine="+name)
                         page.wait_for_function("document.getElementById('input').value.length > 20")
                         page.locator("#run").click()
                         page.wait_for_function("document.getElementById('runstatus').textContent.startsWith('Completed')")
                         self.assertIn(name,page.locator("#output").inner_text())
-                    for path in ["docs","integrations","benchmarks"]:
+                    for path in ["docs","integrations","benchmarks","connect","community"]:
                         page.goto("http://127.0.0.1:8000/"+path)
                         self.assertTrue(page.locator("#"+path).is_visible())
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),viewport["width"]+1)

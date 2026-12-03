@@ -1,0 +1,19 @@
+{
+  "records": [
+    {
+      "id": "a",
+      "name": "Example Labs",
+      "domain": "example.com"
+    },
+    {
+      "id": "b",
+      "name": "Example Labs Inc",
+      "domain": "example.com"
+    },
+    {
+      "id": "c",
+      "name": "Another Company"
+    }
+  ],
+  "threshold": 0.8
+}

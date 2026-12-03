@@ -23,7 +23,7 @@ async def lifespan(app):
     app.state.mcp_manager=manager
     async with manager.run():
         yield
-app=FastAPI(title="MACHINES Open Core API",version="0.1.0a2",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
+app=FastAPI(title="MACHINES Open Core API",version="0.1.0a3",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
         manager=scope["app"].state.mcp_manager
@@ -51,12 +51,12 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a2","machines":len(TOOLS),"production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
 def example(machine:str):
-    names={"quote_integrity":"quote","outreach_signal_review":"signals","opportunity_cost":"economics"}
+    names={"quote_integrity":"quote","outreach_signal_review":"signals","opportunity_cost":"economics","parse_document":"parse_document","entity_candidates":"entity_candidates","vector_retrieval":"vector_retrieval"}
     if machine not in names:raise HTTPException(404,"Unknown machine")
     return json.loads((ROOT/"examples"/(names[machine]+".json")).read_text())
 @app.post("/api/run/{machine}",openapi_extra={"requestBody":{"required":True,"content":{"application/json":{"schema":{"type":"object","required":["inputs"],"properties":{"inputs":{"type":"object"}}}}}}},responses={400:{"description":"Invalid input"},404:{"description":"Unknown machine"},413:{"description":"Payload too large"}})
@@ -77,12 +77,14 @@ async def run(machine:str,request:Request):
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
 @app.get("/.well-known/machines.json")
-def discovery():return {"name":"MACHINES","version":"0.1.0a2","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
+def discovery():return {"name":"MACHINES","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
 @app.get("/",include_in_schema=False)
 @app.get("/catalog",include_in_schema=False)
 @app.get("/playground",include_in_schema=False)
 @app.get("/docs",include_in_schema=False)
 @app.get("/integrations",include_in_schema=False)
 @app.get("/benchmarks",include_in_schema=False)
+@app.get("/connect",include_in_schema=False)
+@app.get("/community",include_in_schema=False)
 def page():return FileResponse(ROOT/"web"/"index.html")
 app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")

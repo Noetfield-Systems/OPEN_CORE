@@ -18,4 +18,4 @@ class Instruments(unittest.TestCase):
     def test_economics(self): self.assertEqual(invoke("opportunity_cost",example("economics.json"))["rows"][0]["scenario_net_value_usd"],"390")
     def test_unknown(self):
         d=example("economics.json");d["rows"][0]["scenario_probability"]=None;self.assertIsNone(invoke("opportunity_cost",d)["rows"][0]["scenario_net_value_usd"])
-    def test_inventory(self): self.assertEqual(len(SPEC["machines"]),3)
+    def test_inventory(self): self.assertEqual(len(SPEC["machines"]),6)

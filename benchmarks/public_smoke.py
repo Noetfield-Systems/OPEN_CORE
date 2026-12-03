@@ -1,0 +1,28 @@
+"""Public remote acceptance from outside the hosting platform."""
+import json,time,urllib.request
+BASE="https://machines-open-core.vercel.app"
+def request(path,body=None,headers=None):
+    h={"Accept":"application/json",**(headers or {})}
+    if body is not None:h["Content-Type"]="application/json"
+    req=urllib.request.Request(BASE+path,data=None if body is None else json.dumps(body).encode(),headers=h)
+    with urllib.request.urlopen(req,timeout=20) as r:return json.loads(r.read())
+for attempt in range(12):
+    try:
+        health=request("/api/health")
+        if health["version"]=="0.1.0a3" and health["machines"]==6:break
+    except Exception:pass
+    time.sleep(10)
+else:raise RuntimeError("Expected production version not available")
+h={"Accept":"application/json, text/event-stream"}
+init=request("/mcp",{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"public-release-smoke","version":"1"}}},h)
+h["MCP-Protocol-Version"]=init["result"]["protocolVersion"]
+listed=request("/mcp",{"jsonrpc":"2.0","id":2,"method":"tools/list"},h)["result"]["tools"]
+assert len(listed)==6
+for i,t in enumerate(listed,3):
+    name=t["name"];data=request("/api/examples/"+name)
+    rest=request("/api/run/"+name,{"inputs":data})["result"]
+    rpc=request("/mcp",{"jsonrpc":"2.0","id":i,"method":"tools/call","params":{"name":name,"arguments":data}},h)["result"]
+    assert not rpc.get("isError"),rpc
+    assert json.loads(rpc["content"][0]["text"])==rest,name
+    print("PUBLIC_REST_MCP_MATCH",name)
+print("PUBLIC_PROTOCOL_ACCEPTANCE 6/6")
