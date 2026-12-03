@@ -8,10 +8,10 @@ requires-python = ">=3.11"
 description = "Local instruments for AI agents"
 readme = "README.md"
 license = {text = "Apache-2.0"}
-dependencies = ["jsonschema>=4.23,<5","fastapi>=0.115,<1","uvicorn>=0.30,<1","mcp>=1.9,<2"]
+dependencies = ["jsonschema>=4.23,<5","fastapi>=0.115,<1","uvicorn>=0.30,<1","mcp>=1.26,<2"]
 [project.optional-dependencies]
-mcp = ["mcp>=1.9,<2"]
-web = ["fastapi>=0.115,<1","uvicorn>=0.30,<1","mcp>=1.9,<2","httpx>=0.27,<1"]
+mcp = ["mcp>=1.26,<2"]
+web = ["fastapi>=0.115,<1","uvicorn>=0.30,<1","mcp>=1.26,<2","httpx>=0.27,<1"]
 [project.scripts]
 machines = "machines_open_core.cli:main"
 machines-mcp = "machines_open_core.mcp_server:main"
