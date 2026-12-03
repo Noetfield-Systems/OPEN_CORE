@@ -41,3 +41,6 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). Registry publication and named-client testing are separate from configuration recipes.
 
 [Provider connections](https://machines-open-core.vercel.app/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
+
+## Build in public
+[Release plan](docs/RELEASE-PLAN.md) · [Feedback ledger](docs/FEEDBACK.json) · [Changelog](CHANGELOG.md) · [Release tracker](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) · [Human usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1). Automated scenarios are not human reviews.
