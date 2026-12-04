@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — free usability and feedback loop
+- Added guided own-source text import, stale-result invalidation, execution-time display and optional local repeat-use counts. Feedback drafts include a content-free attempt receipt and optional user rating. No account, automatic feedback submission or persistent counters without opt-in. External adoption remains to be validated.
+
 ## Unreleased — developer adoption
 - Added one-command local demo, reusable CI action, portable quote-check agent skill, workflow feedback template and reproducible fixed-case benchmark. See [20 project growth benchmarks](docs/GROWTH-BENCHMARKS.md). Verification and independent adoption are tracked separately.
 

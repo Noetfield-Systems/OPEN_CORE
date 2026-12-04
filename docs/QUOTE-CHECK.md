@@ -32,3 +32,6 @@ The built-in synthetic demo succeeds if two exact quotes are found and one alter
     quotes-file: quotes.json
 ```
 Runs in the caller's runner, logs only aggregate counts, fails on rejected quotations. The action is tested against known passing and failing examples in this repository; external adoption is not yet established. [Agent skill](../skills/quote-check/SKILL.md).
+
+## Optional feedback and repeat-use receipt
+The quote-check page displays round-trip execution time, sample versus own-source mode and result counts. No persistent counters are stored unless the user opts in; only run counts and up to 90 distinct UTC dates are kept locally. No document, quote, file name, identity or source digest is stored in these counters. The clear button deletes the counts. Feedback buttons prepare a GitHub issue or email draft containing the last attempt summary, counters, optional rating/outcome and user-entered comments. Opening the GitHub draft sends these fields to GitHub in the draft URL, not automatically as a published issue; avoid private information. Such receipts are self-reported, not independent proof of unique human users. Hosted quote execution still sends the chosen text to the public API. Private sources should use local execution.
