@@ -95,10 +95,61 @@ jobs:
           name: browser-evidence
           path: browser-evidence/
       - run: python -m build
+      - name: Clean wheel installation and public source evidence report
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/mos-release-install"
+          wheel="$(find "$PWD/dist" -name '*.whl' -print -quit)"
+          "$RUNNER_TEMP/mos-release-install/bin/pip" install "${wheel}[documents]"
+          (
+            cd "$RUNNER_TEMP"
+            "$RUNNER_TEMP/mos-release-install/bin/machines" --list >/dev/null
+            "$RUNNER_TEMP/mos-release-install/bin/machines-quote-check" --demo >/dev/null
+          )
+          set +e
+          "$RUNNER_TEMP/mos-release-install/bin/machines" verify examples/public-evidence/bundle.json --report dist/public-evidence.html --badge dist/public-evidence.svg > dist/public-evidence.json
+          code=$?
+          set -e
+          test "$code" = 1
+          python -c 'import json; r=json.load(open("dist/public-evidence.json")); assert (r["found"],r["failed"])==(1,1); assert r["citations"][1]["nearby_passage"]'
+          python deploy/cloudflare/prepare.py "$RUNNER_TEMP/mos-adapter-check" mos-open-core-edge.sina-kazemnezhad-ca.workers.dev "$GITHUB_SHA"
+          echo MOS_CLEAN_WHEEL_AND_ADAPTER_PASS
+      - name: Record actual public-source product demonstration
+        run: |
+          set -euo pipefail
+          uvicorn app:app --host 127.0.0.1 --port 8001 > /tmp/mos-demo.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/api/health && break; sleep 1; done
+          python benchmarks/record_evidence_demo.py
       - uses: actions/upload-artifact@v4
         with:
           name: distribution
           path: dist/
+
+  release-evidence-a5:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist
+      - name: Publish verified GitHub prerelease (independent of hosted smoke)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f dist/machines_open_core-0.1.0a5-py3-none-any.whl
+          test -f dist/machines_open_core-0.1.0a5.tar.gz
+          if gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; no overwrite."
+            exit 0
+          fi
+          gh release create v0.1.0a5 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Machines 0.1.0a5 — Evidence Layer" --notes "Local PDF/EPUB/TXT/MD verification, advisory passage comparison, editable quote extraction, HTML/JSON evidence export, six existing REST/MCP tools. Includes a deliberately altered public-source demonstration. Exact quotation containment is not source authentication or factual truth. Hosted deployment and PyPI publication are separately verified."
+          gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" --json tagName,url,assets,isPrerelease
+
 
   public-smoke:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

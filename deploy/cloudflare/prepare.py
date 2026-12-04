@@ -50,7 +50,7 @@ s=change(s,'(ROOT/"web"/"llms.txt").read_text()','LLMS')
 s=change(s,'(ROOT/"web"/"index.html").read_text()','INDEX')
 s=change(s,'await run_in_threadpool(forward_adoption,event)','await forward_adoption(event)')
 s=change(s,'app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")','')
-s=change(s,'"public_controls":"bounded-v1"','"public_controls":"bounded-v1","runtime":"cloudflare-python")
+s=change(s,'"public_controls":"bounded-v1"','"public_controls":"bounded-v1","runtime":"cloudflare-python"')
 # Release identity and optional analytics pause for the hosted Worker.
 s=change(s,'"source_sha":os.environ.get("VERCEL_GIT_COMMIT_SHA")','"source_sha":'+repr(sha))
 s=s.replace('"runtime":"cloudflare-python"','"runtime":"cloudflare-python","adoption_status":"paused"')
