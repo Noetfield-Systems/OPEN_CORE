@@ -17,7 +17,7 @@ from machines_open_core.quote_check import check_quotes
 ROOT=Path(__file__).resolve().parent
 LIMIT=262144
 def new_manager():
-    return StreamableHTTPSessionManager(app=server, json_response=True, stateless=True, security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=["machines-open-core.vercel.app","localhost:*","127.0.0.1:*","testserver"],allowed_origins=["https://machines-open-core.vercel.app","http://localhost:*","http://127.0.0.1:*"]))
+    return StreamableHTTPSessionManager(app=server, json_response=True, stateless=True, security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=["mos.noetfield.com","machines-open-core.vercel.app","localhost:*","127.0.0.1:*","testserver"],allowed_origins=["https://mos.noetfield.com","https://machines-open-core.vercel.app","http://localhost:*","http://127.0.0.1:*"]))
 @asynccontextmanager
 async def lifespan(app):
     manager=new_manager()
