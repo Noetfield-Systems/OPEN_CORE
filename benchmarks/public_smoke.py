@@ -1,6 +1,6 @@
 """Public remote acceptance from outside the hosting platform."""
 import json,time,urllib.request
-BASE="https://machines-open-core.vercel.app"
+BASE="https://mos.noetfield.com"
 def request(path,body=None,headers=None):
     h={"Accept":"application/json",**(headers or {})}
     if body is not None:h["Content-Type"]="application/json"
