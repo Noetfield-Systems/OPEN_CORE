@@ -163,6 +163,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python benchmarks/public_smoke.py
+      - name: Live branded desktop and mobile evidence acceptance
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python benchmarks/live_evidence_browser.py
       - name: Existing MCP client compatibility
         env:
           MACHINES_PUBLIC_BASE: https://machines-open-core.vercel.app

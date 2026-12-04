@@ -115,4 +115,5 @@ by("qc-share-feedback").onclick=()=>{location.href="https://github.com/Noetfield
 by("qc-email-feedback").onclick=()=>{location.href="mailto:operations@noetfield.com?subject="+encodeURIComponent("MACHINES quote-check feedback")+"&body="+encodeURIComponent(feedback())};
 const demo=by("qc-hero");if(demo)demo.onclick=()=>{location.href="/quote-check?demo=1"};
 if(location.pathname==="/quote-check"&&new URLSearchParams(location.search).get("demo")==="1")by("qc-sample").click();
+if(location.pathname==="/quote-check"&&new URLSearchParams(location.search).get("demo")==="public"){by("qc-public-sample").click();check()}
 })();
