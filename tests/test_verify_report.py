@@ -21,7 +21,7 @@ class VerifyReport(unittest.TestCase):
         report=render_report(r)
         self.assertIn("<mark>A public fact.</mark>",report)
         self.assertNotIn("<script>",report)
-        self.assertIn("Exact quotes: 2/4",badge(r))
+        self.assertIn("Quote-checked: 2/4",badge(r))
     def test_path_and_digest(self):
         (self.base/"a.txt").write_text("Evidence.")
         b=self.bundle("a.txt",["Evidence."])
