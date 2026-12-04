@@ -3,16 +3,46 @@
 const by=id=>document.getElementById(id);
 const source=by("qc-source"),quotes=by("qc-quotes"),run=by("qc-run"),status=by("qc-status"),results=by("qc-results");
 if(!run)return;
-let last=null;
+const sampleText="Quarterly update (synthetic example)\nRevenue grew 12% year over year.\nOperating costs fell 4%.\nThe report does not establish the cause of either change.";
+const sampleQuotes="Revenue grew 12% year over year.\nOperating costs fell 4%.\nRevenue grew 21% year over year.";
+const key="machines.quote-check.counts.v1",remember=by("qc-remember"),localCount=by("qc-local-count");
+const empty=()=>({runs:0,own_runs:0,days:[]});
+let counts=empty(),session=empty(),last=null,lastRun=null,busy=false,loadSeq=0;
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||"null");
+  if(saved&&Number.isSafeInteger(saved.runs)&&saved.runs>=0&&Number.isSafeInteger(saved.own_runs)&&saved.own_runs>=0&&saved.own_runs<=saved.runs&&Array.isArray(saved.days)){
+    counts={runs:saved.runs,own_runs:saved.own_runs,days:saved.days.filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-90)};remember.checked=true;
+  }
+}catch{}
+function store(){if(remember.checked){try{localStorage.setItem(key,JSON.stringify(counts))}catch{remember.checked=false;counts=empty()}}}
+function summary(){localCount.textContent=remember.checked?"Browser-only counts: "+counts.runs+" successful runs · "+counts.own_runs+" own-source runs · "+counts.days.length+" distinct UTC days.":"Session only: "+session.runs+" successful runs · "+session.own_runs+" own-source runs. No persistent tracking."}
+function increment(c,mode){c.runs++;if(mode==="own_source")c.own_runs++;const day=new Date().toISOString().slice(0,10);if(!c.days.includes(day))c.days.push(day);c.days=c.days.slice(-90)}
+remember.onchange=()=>{if(remember.checked){counts={...session,days:[...session.days]};store()}else{try{localStorage.removeItem(key)}catch{}counts=empty()}summary()};
+by("qc-reset-count").onclick=()=>{try{localStorage.removeItem(key)}catch{}remember.checked=false;counts=empty();session=empty();summary()};
+summary();
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function invalidate(){last=null;lastRun=null;by("qc-export").disabled=true;by("qc-elapsed").textContent="";results.replaceChildren(node("p","","Inputs changed. Run the check to inspect the result."));status.textContent="Ready to check."}
+source.addEventListener("input",invalidate);quotes.addEventListener("input",invalidate);
+by("qc-own").onclick=()=>{++loadSeq;source.value="";quotes.value="";by("qc-file").value="";by("qc-file-status").textContent="Paste a public passage or import a text file.";invalidate();source.focus()};
+by("qc-file").onchange=async()=>{const seq=++loadSeq,file=by("qc-file").files[0];if(!file)return;try{if(!/\.(txt|md)$/i.test(file.name)||file.size>120000)throw Error("Choose a TXT or Markdown file under 120 KB.");const data=await file.text();if(seq!==loadSeq||busy)return;source.value=data;invalidate();by("qc-file-status").textContent="Loaded in this browser. Review before running."}catch(e){if(seq===loadSeq)by("qc-file-status").textContent=e.message}};
+function setBusy(v){busy=v;for(const id of ["qc-run","qc-sample","qc-own","qc-file","qc-source","qc-quotes"])by(id).disabled=v;}
 async function check(){
-    run.disabled=true;by("qc-sample").disabled=true;by("qc-export").disabled=true;last=null;results.replaceChildren();status.textContent="Checking quotations…";
+    if(busy)return;++loadSeq;setBusy(true);by("qc-export").disabled=true;last=null;lastRun=null;results.replaceChildren();status.textContent="Checking quotations…";by("qc-elapsed").textContent="";
+    const input={text:source.value,quotes:quotes.value.split(/\r?\n/).filter(q=>q.trim())};
+    const mode=source.value===sampleText&&quotes.value===sampleQuotes?"sample":"own_source";
+    const start=performance.now();
     try{
-        const input={text:source.value,quotes:quotes.value.split(/\r?\n/).filter(q=>q.trim())};
-        const res=await fetch("/api/quote-check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+        if(!input.text.trim()||!input.quotes.length)throw Error("Add source text and at least one quotation.");
+        if(input.quotes.length>30)throw Error("Check up to 30 quotations at a time.");
+        const body=JSON.stringify(input);
+        if(new TextEncoder().encode(body).length>262144)throw Error("Source and quotations exceed the 256 KiB hosted limit. Use a shorter passage or the local CLI.");
+        const res=await fetch("/api/quote-check",{method:"POST",headers:{"Content-Type":"application/json"},body});
         const data=await res.json();
         if(!res.ok)throw Error(typeof data.detail==="string"?data.detail:"Check failed");
-        last=data;status.textContent=data.found+" of "+data.checked+" found · "+data.failed+" failed";
+        last=data;lastRun={mode,outcome:"success",elapsed_ms:Math.round(performance.now()-start),checked:data.checked,found:data.found,failed:data.failed};
+        increment(session,mode);if(remember.checked){increment(counts,mode);store()}summary();
+        status.textContent=data.found+" of "+data.checked+" found · "+data.failed+" failed";
+        by("qc-elapsed").textContent=(lastRun.elapsed_ms/1000).toFixed(2)+" s · round trip";
         for(const row of data.quotes){
             const card=node("article","qc-result "+row.status);
             card.append(node("strong","qc-verdict",row.status==="found"?"FOUND":row.status==="not_found"?"NOT FOUND":"DIGEST MISMATCH"),node("p","qc-quote",row.quote));
@@ -21,12 +51,18 @@ async function check(){
             results.append(card);
         }
         by("qc-export").disabled=false;
-    }catch(e){status.textContent=e.message;results.append(node("p","notice","Check the source, quotation lines and connection, then retry."))}
-    finally{run.disabled=false;by("qc-sample").disabled=false}
+    }catch(e){lastRun={mode,outcome:"error",elapsed_ms:Math.round(performance.now()-start)};status.textContent=e.message;results.append(node("p","notice","Check the source, quotation lines and connection, then retry."))}
+    finally{setBusy(false)}
 }
 run.onclick=check;
-by("qc-sample").onclick=()=>{source.value="Quarterly update (synthetic example)\nRevenue grew 12% year over year.\nOperating costs fell 4%.\nThe report does not establish the cause of either change.";quotes.value="Revenue grew 12% year over year.\nOperating costs fell 4%.\nRevenue grew 21% year over year.";check()};
+by("qc-sample").onclick=()=>{++loadSeq;source.value=sampleText;quotes.value=sampleQuotes;by("qc-file").value="";by("qc-file-status").textContent="Synthetic example loaded.";check()};
 by("qc-export").onclick=()=>{if(!last)return;const u=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="quote-check.json";a.click();URL.revokeObjectURL(u)};
+function feedback(){
+    const c=remember.checked?counts:session;
+    return ["MACHINES quote-check feedback","Task outcome: "+by("qc-goal").value,"Usefulness (1–5): "+(by("qc-rating").value||"not reported"),"Last attempt: "+JSON.stringify(lastRun||{outcome:"not_run"}),"Reported counts ("+(remember.checked?"opt-in browser":"current page session")+"): "+JSON.stringify({runs:c.runs,own_source_runs:c.own_runs,distinct_utc_days:c.days.length}),"Comments: "+(by("qc-comment").value.trim()||"none"),"Note: client-reported receipt; not independently verified. No source or quote text included automatically."].join("\n");
+}
+by("qc-share-feedback").onclick=()=>{location.href="https://github.com/Noetfield-Systems/OPEN_CORE/issues/new?"+new URLSearchParams({title:"[Workflow feedback] Quote check",body:feedback()})};
+by("qc-email-feedback").onclick=()=>{location.href="mailto:operations@noetfield.com?subject="+encodeURIComponent("MACHINES quote-check feedback")+"&body="+encodeURIComponent(feedback())};
 const demo=by("qc-hero");if(demo)demo.onclick=()=>{location.href="/quote-check?demo=1"};
 if(location.pathname==="/quote-check"&&new URLSearchParams(location.search).get("demo")==="1")by("qc-sample").click();
 })();
