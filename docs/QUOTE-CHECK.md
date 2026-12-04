@@ -1,6 +1,6 @@
 # Catch wrong quotations before publication
 
-[Try the live quote check](https://machines-open-core.vercel.app/quote-check). Paste nonconfidential source text and one quotation per line. Results show exact matches and first source locations. This is not a semantic fact checker.
+[Try the live quote check](https://mos.noetfield.com/quote-check). Paste nonconfidential source text and one quotation per line. Results show exact matches and first source locations. This is not a semantic fact checker.
 
 ## Run locally or in CI
 
