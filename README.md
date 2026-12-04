@@ -56,6 +56,15 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 - [MCP integration guide](docs/INTEGRATIONS.md)
 - [Benchmark evidence and evaluation methodology](docs/EVALUATION.md)
 
+## Verify a cited document locally
+
+```sh
+python -m pip install 'machines-open-core[documents] @ git+https://github.com/Noetfield-Systems/OPEN_CORE.git'
+machines verify bundle.json --report report.html --badge quote-check.svg
+```
+
+Use explicit quotations with local TXT/MD, text-layer PDF or EPUB sources. Reports highlight matching extracted text and include page or section locations. Exact containment is not factual verification. See [bundle format and limits](docs/VERIFY.md). Reports may contain sensitive excerpts; review before sharing.
+
 ## Install the agent skill
 
 ```sh
