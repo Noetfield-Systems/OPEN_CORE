@@ -6,6 +6,9 @@
 Premium, useful open-core instruments for people and agents. Evidence-first entry, broader research/economic/commercial/engineering vision preserved. Reuse existing machines, licensed libraries, official SDKs and authorized infrastructure. No duplicate OS, CRM, credential vault or engine. Preserve free local execution and no-signup public demo.
 [Live automated audit](https://github.com/Noetfield-Systems/OPEN_CORE/actions/runs/47215647218): 4 PASS, 4 PARTIAL, 2 BLOCKED, 0 errors across ten synthetic roles. [External human study #1](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1) has zero responses at baseline. Automated results and Founder criticism are not human testimonials.
 
+## Current activation work
+[Adoption and distribution](ADOPTION.md) defines the stable Noetfield Machines identity, MOS host, optional funnel events, free-core commitment and 100-star organic target. Preserve R1–R4; release useful increments without waiting for every future capability.
+
 ## Proposed incremental releases
 ### R1 — 0.1.0a4: first-use and premium UX
 - Task-first homepage, above-fold demo action, six guided forms with optional advanced JSON, readable results and export. Economics scenario table, explicit unknowns and assumptions.
