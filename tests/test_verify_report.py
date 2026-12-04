@@ -66,3 +66,26 @@ class VerifyReport(unittest.TestCase):
         w=PdfWriter();w.add_blank_page(width=612,height=792)
         with (self.base/"empty.pdf").open("wb") as out:w.write(out)
         with self.assertRaises(ValueError):load_source(self.base/"empty.pdf")
+
+    def test_lexical_diff_is_not_pass(self):
+        from machines_open_core.quote_check import check_quotes
+        text="A public source says warrants issue upon probable cause, supported by Oath or affirmation."
+        q="warrants issue upon reasonable suspicion, supported by Oath or affirmation."
+        r=check_quotes(text,[q],suggestions=True)
+        self.assertEqual(r["failed"],1)
+        row=r["quotes"][0]
+        self.assertEqual(row["status"],"not_found")
+        self.assertIn("probable cause",row["nearby_passage"]["passage"])
+        self.assertTrue(any("reasonable suspicion" in d["quote"] and "probable cause" in d["source"] for d in row["nearby_passage"]["changes"]))
+    def test_parser_timeout(self):
+        from unittest.mock import patch
+        import subprocess
+        with patch("machines_open_core.verify.subprocess.run",side_effect=subprocess.TimeoutExpired("parse",20)):
+            with self.assertRaisesRegex(ValueError,"timed out"):load_source(self.base/"a.pdf")
+    def test_reject_remote_and_symlink_escape(self):
+        b=self.bundle("https://example.org/file.pdf",["Test."])
+        with self.assertRaises(ValueError):verify(b,self.base)
+        with tempfile.TemporaryDirectory() as other:
+            outside=Path(other)/"secret.txt";outside.write_text("Private fixture.")
+            (self.base/"escape.txt").symlink_to(outside)
+            with self.assertRaises(ValueError):verify(self.bundle("escape.txt",["Private fixture."]),self.base)
