@@ -1,11 +1,10 @@
 """Bounded, opt-in adoption events for the existing Noetfield analytics service."""
 import json
-import re
 import urllib.request
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
-EVENTS = Literal["page_view","run_start","run_success","run_error","feedback_open","feedback_start","feedback_handoff","connect_click","install_copy","share_click","github_click","return_visit"]
+EVENTS = Literal["qa_probe","page_view","run_start","run_success","run_error","feedback_open","feedback_start","feedback_handoff","connect_click","install_copy","share_click","github_click","return_visit"]
 PAGES = Literal["/","/quote-check","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/connections"]
 CHANNELS = Literal["direct","reddit","hackernews","github","skills","mcp_registry","linkedin","x","email","other"]
 MACHINES = Literal["none","quote_check","quote_integrity","parse_document","entity_candidates","vector_retrieval","outreach_signal_review","opportunity_cost"]
@@ -22,7 +21,7 @@ class AdoptionEvent(BaseModel):
 
 def forward(event: AdoptionEvent):
     body = {
-        "event_name": "mos."+event.event,
+        "event_name": "mos.qa.probe" if event.event=="qa_probe" else "mos."+event.event,
         "session_id": "mos-"+event.browser_id,
         "page_path": "/mos"+event.page,
         "page_url": "https://mos.noetfield.com"+event.page,
