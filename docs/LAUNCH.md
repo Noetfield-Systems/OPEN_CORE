@@ -1,24 +1,42 @@
-# Public launch kit — MACHINES
+# MACHINES — public distribution and community
 
-MACHINES is a free open-source toolkit for humans and AI agents. Lead with one useful, reproducible workflow; invite critique and contributions.
+Free open-source instruments for people and agents. Lead with useful, reproducible work, disclose affiliation, invite honest criticism. No payment or sign-up for the public demo.
 
-## Show HN draft (not posted)
+## Direct developer workflow
+- Browser: https://machines-open-core.vercel.app/quote-check?demo=1
+- Local: `uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo`
+- Agent Skills: `npx skills add Noetfield-Systems/OPEN_CORE --skill quote-check` (review skill and choose target agent; this installs instructions, not MCP credentials). Set DISABLE_TELEMETRY=1 to disable upstream installer telemetry.
+- Remote MCP: https://machines-open-core.vercel.app/mcp
+- Registry identity: io.github.Noetfield-Systems/machines-open-core
+- GitHub Actions: [reusable check](../actions/quote-check/action.yml); use a reviewed commit.
+- [Reproducible case study](CASE-STUDY-QUOTE-INTEGRITY.md) and [source-bound integration](RESEARCH-AGENT-INTEGRATION.md).
 
-Show HN: MACHINES – free exact-quote checks for research agents
+## Community channels
+| Channel | Audience | Route | Publication state |
+|---|---|---|---|
+| GitHub | developers and contributors | README, issue #1, #2, PRs, case study | live |
+| MCP Registry | agent/tool developers | existing official namespace | previous publication verified; fresh readback in CI |
+| Agent Skills | coding/research agents | standard skills CLI | public skill, installer test in CI; directory indexing not asserted |
+| Reddit | MCP, local AI, research agent builders | r/mcp, r/LocalLLaMA, r/AI_Agents designated showcase when allowed | not posted; verify current community rules and account access |
+| Hacker News | technical builders | https://news.ycombinator.com/submit | not posted; human author must write and submit their own text |
+| LinkedIn / X | developer network | authorized brand/founder accounts | drafts below; not posted |
 
-I built MACHINES to catch a narrow but annoying error: a quotation or number in a report that does not occur in its cited source. Try the browser demo, run it locally, or add it to your agent/CI. No account or API key needed for the public demo. It checks exact wording, not whether the underlying claim is true. I'd especially appreciate feedback from anyone who tries it on their own public document.
+HN rules: https://news.ycombinator.com/newsguidelines.html and https://news.ycombinator.com/showhn.html . No generated or AI-edited text, automated submission, or solicited votes/comments. Human author can use the live product and underlying test evidence as factual references, not copy generated submissions.
 
-Demo: https://machines-open-core.vercel.app/quote-check?demo=1
-Source: https://github.com/Noetfield-Systems/OPEN_CORE
-Reproducible technical case study: https://github.com/Noetfield-Systems/OPEN_CORE/blob/main/docs/CASE-STUDY-QUOTE-INTEGRITY.md
+Reddit: check current rules https://www.reddit.com/r/mcp/about/rules/ , https://www.reddit.com/r/LocalLLaMA/about/rules/ , https://www.reddit.com/r/AI_Agents/about/rules/ . Use permitted showcase threads, disclose affiliation, avoid repeated cross-posting and unsolicited DMs.
 
-## LinkedIn draft (not posted)
+## LinkedIn draft
+A correct citation can still contain an incorrect quotation. MACHINES is a free open-source toolkit that checks exact quoted wording against supplied source text. The same check runs in a browser, local CLI, MCP and CI. Try it on one public document, and tell us what works or fails. No account required for the demo. Exact containment is not semantic fact-checking.
 
-A real citation can still contain a wrong quotation. MACHINES is a free open-source toolkit for checking exact quotations against supplied sources, with a browser demo, local CLI, MCP and a reusable CI action. Try it on one of your own public documents. Tell us what works, what fails, and what would make you use it again. https://machines-open-core.vercel.app/quote-check?demo=1
+https://machines-open-core.vercel.app/quote-check?demo=1
 
-## Distribution and feedback
+## X draft
+A real source link can still hide an altered quote. MACHINES checks exact wording against supplied sources. Free, open-source, local CLI + MCP + CI. Try it on a public passage: https://machines-open-core.vercel.app/quote-check?demo=1
 
-- Existing public web, GitHub install, MCP and CI paths have passed recorded automated tests; [evidence](CASE-STUDY-QUOTE-INTEGRITY.md).
-- Official MCP Registry listing was previously verified. Named-client use is separate from setup instructions.
-- [Open usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1): report your task, outcome, friction and repeat use; stars optional.
-- Publish announcements only from authorized accounts. No artificial stars, fabricated endorsements or hidden telemetry.
+## Reddit discussion topics (adapt to actual community rules)
+- MCP: structured output and reproducible exact-quote checking; ask where a literal checker complements existing toolchains.
+- Local AI: run the checker locally without uploading private source text; report limitations and installation friction.
+- Research agents: compare wrong-source attribution fixtures against existing citation validation; invite reproducible criticism rather than promotion.
+
+## Adoption measurement
+Existing [human study #1](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1), [release tracker #2](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) and [feedback ledger](FEEDBACK.json) remain canonical. The Quote Check page offers voluntary feedback receipts and optional browser-only repeat-use counters. No central analytics or unique human count inferred from these receipts. Distinguish invitations, delivery failures, independent users, own-source successes, actual repeat use, contributors and stars. Do not solicit HN votes or fabricate engagement. Reproduce fixes, link tests and publish changelog.
