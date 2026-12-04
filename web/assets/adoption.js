@@ -2,7 +2,7 @@
 (()=>{
 const key="mos.analytics.consent.v1", idKey="mos.analytics.browser.v1", visitKey="mos.analytics.lastday.v1";
 const channels=new Set(["direct","reddit","hackernews","github","skills","mcp_registry","linkedin","x","email","other"]);
-const pages=new Set(["/","/quote-check","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/connections"]);
+const pages=new Set(["/","/quote-check","/catalog","/playground","/docs","/integrations","/benchmarks","/connect","/community","/connections","/privacy","/terms"]);
 const page=pages.has(location.pathname)?location.pathname:"/";
 const $=id=>document.getElementById(id);
 let permitted=false, browserId=null, channel="direct", lastDay=null;
