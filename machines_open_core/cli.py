@@ -1,6 +1,9 @@
 import argparse,json,sys
 from . import SPEC,invoke
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=="verify":
+        from .verify import main as verify_main
+        return verify_main(sys.argv[2:])
     p=argparse.ArgumentParser();p.add_argument("machine",nargs="?");p.add_argument("input",nargs="?",default="-");p.add_argument("--list",action="store_true");a=p.parse_args()
     if a.list: print(json.dumps(SPEC,indent=2));return 0
     if not a.machine: p.error("machine required")

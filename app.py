@@ -91,8 +91,9 @@ async def quote_check(request:Request):
         parts.append(part)
     try:
         data=json.loads(b"".join(parts))
-        if not isinstance(data,dict) or not {"text","quotes"}<=set(data) or set(data)-{"text","quotes","expected_sha256"}:
+        if not isinstance(data,dict) or not {"text","quotes"}<=set(data) or set(data)-{"text","quotes","expected_sha256","suggestions"}:
             raise ValueError("Provide source text and quotations")
+        if "suggestions" in data and type(data["suggestions"]) is not bool:raise ValueError("Invalid suggestions flag")
         with measure("quote_check","rest"):
             result=await run_in_threadpool(check_quotes,**data)
         return JSONResponse(result,headers={"Cache-Control":"no-store"})

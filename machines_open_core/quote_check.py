@@ -1,12 +1,48 @@
 """Batch quotation containment using the existing quote_integrity instrument."""
 import argparse
 import hashlib
+import re
+from difflib import SequenceMatcher
 import json
 import sys
 from pathlib import Path
 from .core import quote_integrity
 
-def check_quotes(text, quotes, expected_sha256=None):
+def nearest_passage(text, quote):
+    """Bounded lexical suggestion; never a verified match or truth assessment."""
+    tokens=re.findall(r"\S+",quote)
+    if not 3<=len(tokens)<=80:return None
+    # Token offsets retain original source spelling and line information.
+    words=list(re.finditer(r"\S+",text[:250000]))
+    if not words:return None
+    target=[t.casefold() for t in tokens]
+    anchors={t for t in target if len(t)>=4}
+    candidates=[]
+    for i,w in enumerate(words):
+        if w.group().casefold() in anchors:
+            for j,t in enumerate(target):
+                if t==w.group().casefold():
+                    start=max(0,i-j)
+                    if start not in candidates:candidates.append(start)
+                    if len(candidates)>=120:break
+        if len(candidates)>=120:break
+    best=None
+    for start in candidates:
+        for size in sorted({max(1,len(tokens)-1),len(tokens),len(tokens)+1}):
+            chunk=words[start:start+size]
+            if not chunk:continue
+            original=[w.group() for w in chunk]
+            matcher=SequenceMatcher(None,target,[t.casefold() for t in original],autojunk=False)
+            score=matcher.ratio()
+            if best is not None and score<=best["similarity"]:continue
+            if score<0.55:continue
+            # Diff is quote -> supplied source; original spelling retained.
+            diff=SequenceMatcher(None,tokens,original,autojunk=False)
+            changes=[{"operation":op,"quote":" ".join(tokens[a:b]),"source":" ".join(original[c:d])} for op,a,b,c,d in diff.get_opcodes() if op!="equal"]
+            best={"similarity":score,"passage":text[chunk[0].start():chunk[-1].end()],"line":text.count("\n",0,chunk[0].start())+1,"start":chunk[0].start(),"changes":changes,"limitation":"Bounded lexical suggestion, not necessarily the closest passage or intended source."}
+    return best
+
+def check_quotes(text, quotes, expected_sha256=None, *, suggestions=False):
     if not isinstance(text,str) or not text or len(text)>1000000:
         raise ValueError("Source must be nonempty text, at most 1 million characters")
     if not isinstance(quotes,list) or not 1<=len(quotes)<=30:
@@ -26,7 +62,9 @@ def check_quotes(text, quotes, expected_sha256=None):
             end=pos+len(q)
             location={"start":pos,"end":end,"line":text.count("\n",0,pos)+1,
                       "before":text[max(0,pos-100):pos],"match":text[pos:end],"after":text[end:end+100]}
-        rows.append({"quote":q,"status":"found" if result["local_integrity"] else "digest_mismatch" if not result["digest_matches"] else "not_found","location":location,"normalized_match":result["normalized_quote_matches"]})
+        row={"quote":q,"status":"found" if result["local_integrity"] else "digest_mismatch" if not result["digest_matches"] else "not_found","location":location,"normalized_match":result["normalized_quote_matches"]}
+        if suggestions and row["status"]=="not_found" and len(quotes)<=5:row["nearby_passage"]=nearest_passage(text,q)
+        rows.append(row)
     found=sum(r["status"]=="found" for r in rows)
     return {"source_sha256":digest,"digest_origin":"caller_supplied" if expected_sha256 is not None else "computed_from_supplied_text","digest_matches":digest==expected,"checked":len(rows),"found":found,"failed":len(rows)-found,"quotes":rows,"limitations":["Exact containment only, not semantic support or source authenticity. A digest computed from the input is not independent provenance.","Offsets are Unicode code-point indices; only the first exact occurrence is shown."]}
 

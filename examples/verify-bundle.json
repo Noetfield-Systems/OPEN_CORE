@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "report": {
+      "file": "report.txt"
+    }
+  },
+  "citations": [
+    {
+      "source_id": "report",
+      "quote": "Revenue grew 12% year over year."
+    },
+    {
+      "source_id": "report",
+      "quote": "Revenue grew 21% year over year."
+    }
+  ]
+}
