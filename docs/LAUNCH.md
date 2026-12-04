@@ -15,7 +15,7 @@ Free open-source instruments for people and agents. Lead with useful, reproducib
 | Channel | Audience | Route | Publication state |
 |---|---|---|---|
 | GitHub | developers and contributors | README, issue #1, #2, PRs, case study | live |
-| MCP Registry | agent/tool developers | existing official namespace | live registry readback verified, v0.1.0-alpha.3 |
+| MCP Registry | agent/tool developers | existing official namespace | previous v0.1.0-alpha.3 verified; official MOS endpoint revision v0.1.0-alpha.4 submitted through publication workflow on merge |
 | Agent Skills | coding/research agents | standard skills CLI | public skill; clean Claude Code installation verified; directory indexing and runtime use not asserted |
 | Reddit | MCP, local AI, research agent builders | r/mcp, r/LocalLLaMA, r/AI_Agents designated showcase when allowed | not posted; verify current community rules and account access |
 | Hacker News | technical builders | https://news.ycombinator.com/submit | not posted; human author must write and submit their own text |
@@ -44,3 +44,5 @@ Existing [human study #1](https://github.com/Noetfield-Systems/OPEN_CORE/issues/
 ## Verified distribution receipts
 - [Fresh developer adoption, run 47245117381](https://github.com/Noetfield-Systems/OPEN_CORE/actions/runs/47245117381): all four jobs passed (fresh Git install, source-bound research integration, official MCP Registry readback and skills CLI installation into a disposable Claude Code workspace). Installer telemetry disabled for testing; no leaderboard manipulation.
 - [Public alpha CI, run 47245046968](https://github.com/Noetfield-Systems/OPEN_CORE/actions/runs/47245046968): test and public smoke passed after merging guided quote check and voluntary feedback in PR #5. Public HTML returned HTTP 200 with feedback and sharing controls. These are engineering receipts, not independent user sessions or social publication.
+
+Official public hostname: https://mos.noetfield.com. Keep the previous hosted MCP endpoint available for existing clients. Registry publication is a separate readback, not inferred from DNS success.
