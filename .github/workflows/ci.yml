@@ -23,11 +23,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install '.[mcp,web]' build
+      - run: python -m pip install '.[mcp,web,documents]' build
       - run: python -m unittest discover -s tests -v
       - run: machines quote_integrity examples/quote.json
       - run: python benchmarks/run.py
       - run: python benchmarks/quote_workflow.py
+      - name: Local verify report and badge
+        run: |
+          set +e
+          machines verify examples/verify-bundle.json --report /tmp/verify.html --badge /tmp/verify.svg > /tmp/verify.json
+          code=$?
+          set -e
+          test "$code" = 1
+          python -c 'import json; r=json.load(open("/tmp/verify.json")); assert (r["found"],r["failed"])==(1,1)'
+          grep -q '<mark>Revenue grew 12%' /tmp/verify.html
+          grep -q 'Exact quotes: 1/2' /tmp/verify.svg
+          echo MOS_VERIFY_REPORT_PASS
       - name: Built-in no-clone demo
         run: |
           machines-quote-check --demo > /tmp/demo.json
