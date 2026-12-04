@@ -1,0 +1,45 @@
+name: Fresh developer adoption acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/external-adoption.yml
+      - examples/research_agent_gate.py
+      - examples/research-agent-bundle.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  no-clone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install uv
+      - name: Fresh runner installs reviewed public commit without checkout
+        env:
+          UV_CACHE_DIR: ${{ runner.temp }}/machines-fresh-cache
+          UV_TOOL_DIR: ${{ runner.temp }}/machines-fresh-tools
+        run: |
+          cd "$RUNNER_TEMP"
+          uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git@6df7b9020b8c0933332142b5b977c995978e0405 machines-quote-check --demo > demo.json
+          python -c 'import json; r=json.load(open("demo.json")); assert (r["found"],r["failed"])==(2,1); print("PUBLIC_GIT_INSTALL_PASS: 2 found, 1 rejected")'
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install .
+      - name: Reject misattributed and missing-source quotations
+        run: |
+          set +e
+          python examples/research_agent_gate.py examples/research-agent-bundle.json > "$RUNNER_TEMP/gate.json"
+          rc=$?
+          set -e
+          test "$rc" = 1
+          python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/gate.json")); assert [c["status"] for c in r["citations"]]==["found","not_found","found","missing_source"]; assert r["failed"]==2; print("RESEARCH_AGENT_GATE_PASS: two valid, one misattributed, one missing source")'
