@@ -23,12 +23,31 @@ summary();
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function invalidate(){last=null;lastRun=null;by("qc-export").disabled=true;by("qc-elapsed").textContent="";results.replaceChildren(node("p","","Inputs changed. Run the check to inspect the result."));status.textContent="Ready to check."}
 source.addEventListener("input",invalidate);quotes.addEventListener("input",invalidate);
-by("qc-own").onclick=()=>{++loadSeq;source.value="";quotes.value="";by("qc-file").value="";by("qc-file-status").textContent="Paste a public passage or import a text file.";invalidate();source.focus()};
+const answer=by("qc-answer"), extraction=by("qc-extract-status");
+function suggest(){
+    if(busy)return;
+    const input=answer.value.slice(0,20000);
+    const candidates=[];
+    const add=t=>{const q=t.replace(/\s+/g," ").trim();if(q.length>=3&&q.length<=10000&&!candidates.includes(q)&&candidates.length<30)candidates.push(q)};
+    for(const m of input.matchAll(/“([^”\n]+)”|"([^"\n]+)"|«([^»\n]+)»/g))add(m[1]||m[2]||m[3]);
+    for(const line of input.split(/\r?\n/))if(/^\s*>\s+/.test(line))add(line.replace(/^\s*>\s+/,""));
+    if(!candidates.length){extraction.textContent="No explicit quotations found. Add quotations manually; paraphrases are not checked.";return}
+    quotes.value=candidates.join("\n");invalidate();
+    extraction.textContent=candidates.length+" suggestions. Review and edit before checking; no source attribution inferred.";
+}
+by("qc-extract").onclick=suggest;
+by("qc-public-sample").onclick=()=>{
+    ++loadSeq;source.value="The right of the people to be secure in their persons, houses, papers, and effects, against unreasonable searches and seizures, shall not be violated, and no Warrants shall issue, but upon probable cause, supported by Oath or affirmation, and particularly describing the place to be searched, and the persons or things to be seized.";
+    answer.value="Illustrative altered answer (not a recorded model output): The Fourth Amendment says “no Warrants shall issue, but upon reasonable suspicion, supported by Oath or affirmation”.";
+    by("qc-file").value="";by("qc-file-status").replaceChildren(node("span","","Public US Bill of Rights, Fourth Amendment — "),Object.assign(node("a","","National Archives transcript"),{href:"https://www.archives.gov/founding-docs/bill-of-rights-transcript",target:"_blank",rel:"noopener noreferrer"}));
+    suggest();
+};
+by("qc-own").onclick=()=>{++loadSeq;source.value="";quotes.value="";answer.value="";extraction.textContent="Review suggested wording before checking.";by("qc-file").value="";by("qc-file-status").textContent="Paste a public passage or import a text file.";invalidate();source.focus()};
 by("qc-file").onchange=async()=>{const seq=++loadSeq,file=by("qc-file").files[0];if(!file)return;try{if(!/\.(txt|md)$/i.test(file.name)||file.size>120000)throw Error("Choose a TXT or Markdown file under 120 KB.");const data=await file.text();if(seq!==loadSeq||busy)return;source.value=data;invalidate();by("qc-file-status").textContent="Loaded in this browser. Review before running."}catch(e){if(seq===loadSeq)by("qc-file-status").textContent=e.message}};
-function setBusy(v){busy=v;for(const id of ["qc-run","qc-sample","qc-own","qc-file","qc-source","qc-quotes"])by(id).disabled=v;}
+function setBusy(v){busy=v;for(const id of ["qc-run","qc-sample","qc-own","qc-file","qc-source","qc-quotes","qc-answer","qc-extract","qc-public-sample"])by(id).disabled=v;}
 async function check(){
     if(busy)return;++loadSeq;setBusy(true);by("qc-export").disabled=true;last=null;lastRun=null;results.replaceChildren();status.textContent="Checking quotations…";by("qc-elapsed").textContent="";
-    const input={text:source.value,quotes:quotes.value.split(/\r?\n/).filter(q=>q.trim())};
+    const input={text:source.value,quotes:quotes.value.split(/\r?\n/).filter(q=>q.trim()),suggestions:true};
     const mode=source.value===sampleText&&quotes.value===sampleQuotes?"sample":"own_source";
     const start=performance.now();
     window.mosTrack?.("run_start",{machine:"quote_check",mode});
@@ -50,6 +69,11 @@ async function check(){
             card.append(node("strong","qc-verdict",row.status==="found"?"FOUND":row.status==="not_found"?"NOT FOUND":"DIGEST MISMATCH"),node("p","qc-quote",row.quote));
             if(row.location){const context=node("div","qc-context");context.append(node("span","",row.location.before),node("mark","",row.location.match),node("span","",row.location.after));card.append(node("small","","First exact occurrence · line "+row.location.line),context)}
             else card.append(node("small","",row.normalized_match?"Normalized match only; exact quotation absent.":"No exact occurrence in the supplied source."));
+            if(row.nearby_passage){
+                const p=row.nearby_passage;
+                card.append(node("small","","Possible nearby wording · lexical suggestion, not verified · line "+p.line),node("p","qc-context",p.passage));
+                for(const d of p.changes){const diff=node("div","qc-diff");diff.append(node("span","qc-removed",d.quote||"∅"),node("span",""," → "),node("span","qc-added",d.source||"∅"));card.append(diff)}
+            }
             results.append(card);
         }
         by("qc-export").disabled=false;
@@ -57,7 +81,7 @@ async function check(){
     finally{setBusy(false)}
 }
 run.onclick=check;
-by("qc-sample").onclick=()=>{++loadSeq;source.value=sampleText;quotes.value=sampleQuotes;by("qc-file").value="";by("qc-file-status").textContent="Synthetic example loaded.";check()};
+by("qc-sample").onclick=()=>{++loadSeq;source.value=sampleText;quotes.value=sampleQuotes;answer.value="";extraction.textContent="Synthetic sample.";by("qc-file").value="";by("qc-file-status").textContent="Synthetic example loaded.";check()};
 by("qc-export").onclick=()=>{if(!last)return;const u=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="quote-check.json";a.click();URL.revokeObjectURL(u)};
 function feedback(){
     const c=remember.checked?counts:session;
