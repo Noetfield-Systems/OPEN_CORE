@@ -1,24 +1,24 @@
-# Launch kit — public Alpha
+# Public launch kit — MACHINES
 
-Audience: research-agent builders, RAG engineers, coding-agent developers, and MCP integration maintainers. Initial wedge: source snapshot and quotation integrity, with complementary entity matching, vector retrieval and economic instruments. These are deterministic primitives, not a truth detector or replacement for Ragas/DeepEval.
+MACHINES is a free open-source toolkit for humans and AI agents. Lead with one useful, reproducible workflow; invite critique and contributions.
 
-## Show HN draft (publish after public smoke passes)
+## Show HN draft (not posted)
 
-Show HN: MACHINES – catch wrong quotations before publication
+Show HN: MACHINES – free exact-quote checks for research agents
 
-Try a report with two real quotations and one altered number. The quote check shows exact source locations and rejects the altered quote; it can run in your CI. I’m building a local-first collection of inspectable tools for agents: document snapshots, quote integrity, entity candidates, vector ranking, commercial signal rules and opportunity-cost scenarios. The same Python implementation is callable through CLI, REST and MCP. The project is in Alpha; I’d like feedback on which evidence workflow actually saves you time. Try the playground or use the MCP endpoint with your existing client.
+I built MACHINES to catch a narrow but annoying error: a quotation or number in a report that does not occur in its cited source. Try the browser demo, run it locally, or add it to your agent/CI. No account or API key needed for the public demo. It checks exact wording, not whether the underlying claim is true. I'd especially appreciate feedback from anyone who tries it on their own public document.
 
-https://machines-open-core.vercel.app/quote-check?demo=1
-https://github.com/Noetfield-Systems/OPEN_CORE
+Demo: https://machines-open-core.vercel.app/quote-check?demo=1
+Source: https://github.com/Noetfield-Systems/OPEN_CORE
+Reproducible technical case study: https://github.com/Noetfield-Systems/OPEN_CORE/blob/main/docs/CASE-STUDY-QUOTE-INTEGRITY.md
 
-## LinkedIn draft
+## LinkedIn draft (not posted)
 
-AI agents should not have to reinvent basic evidence and calculation tools on every run. We are releasing MACHINES Open Core Alpha: six bounded instruments, local SDK/CLI, browser playground, REST and MCP. Try a synthetic workflow and tell us what your agent needs next. Source and limitations are public. https://machines-open-core.vercel.app
+A real citation can still contain a wrong quotation. MACHINES is a free open-source toolkit for checking exact quotations against supplied sources, with a browser demo, local CLI, MCP and a reusable CI action. Try it on one of your own public documents. Tell us what works, what fails, and what would make you use it again. https://machines-open-core.vercel.app/quote-check?demo=1
 
-## Distribution checklist
+## Distribution and feedback
 
-- Public GitHub and developer install.
-- Official MCP Registry manifest: server.json. Publication requires namespace authentication, e.g. GitHub Actions OIDC. No listing claimed.
-- Cursor install link and custom MCP setup for Claude/ChatGPT.
-- Publish announcements from the actual founder account. No artificial stars.
-- Measure first executions, returning usage, external contributions and qualified inbound demand separately. No covert telemetry.
+- Existing public web, GitHub install, MCP and CI paths have passed recorded automated tests; [evidence](CASE-STUDY-QUOTE-INTEGRITY.md).
+- Official MCP Registry listing was previously verified. Named-client use is separate from setup instructions.
+- [Open usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1): report your task, outcome, friction and repeat use; stars optional.
+- Publish announcements only from authorized accounts. No artificial stars, fabricated endorsements or hidden telemetry.
