@@ -32,7 +32,7 @@ class Browser(unittest.TestCase):
                     from urllib.parse import urlsplit,parse_qs
                     page.locator("#qc-rating").select_option("4")
                     page.locator("#qc-goal").select_option("completed")
-                    page.route("https://github.com/Noetfield-Systems/OPEN_CORE/issues/new?*",lambda route:route.fulfill(status=200,body="Feedback preview test"))
+                    page.route(lambda url:url.startswith("https://github.com/Noetfield-Systems/OPEN_CORE/issues/new?"),lambda route:route.fulfill(status=200,body="Feedback preview test"))
                     with page.expect_request(lambda req:"github.com/Noetfield-Systems/OPEN_CORE/issues/new?" in req.url) as request:
                         page.locator("#qc-share-feedback").click()
                     receipt=parse_qs(urlsplit(request.value.url).query)["body"][0]
@@ -40,6 +40,7 @@ class Browser(unittest.TestCase):
                     self.assertIn('"own_source_runs":1',receipt)
                     self.assertNotIn("Public sample sentence",receipt)
                     self.assertNotIn("test.txt",receipt)
+                    self.assertNotIn("source_sha256",receipt)
                     page.goto(BASE+"/quote-check")
                     self.assertTrue(page.locator("#qc-remember").is_checked())
                     self.assertIn("2 successful runs",page.locator("#qc-local-count").inner_text())
