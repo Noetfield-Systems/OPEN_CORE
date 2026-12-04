@@ -11,7 +11,7 @@ A research report can cite a genuine source while changing a quoted number, or a
 3. Show the exact location and context if found. Flag missing sources or quotations that are not found.
 4. In automated publishing workflows, use a nonzero exit code when a quotation fails.
 
-[Try the browser example](https://machines-open-core.vercel.app/quote-check?demo=1), or run locally with uv and Git:
+[Try the browser example](https://mos.noetfield.com/quote-check?demo=1), or run locally with uv and Git:
 
 ```sh
 uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git@6df7b9020b8c0933332142b5b977c995978e0405 machines-quote-check --demo

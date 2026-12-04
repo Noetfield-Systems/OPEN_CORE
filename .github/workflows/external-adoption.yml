@@ -68,5 +68,10 @@ jobs:
       - name: Verify published server identity and endpoint
         run: |
           set -euo pipefail
-          curl -fsSG 'https://registry.modelcontextprotocol.io/v0.1/servers' --data-urlencode 'search=io.github.Noetfield-Systems/machines-open-core' > "$RUNNER_TEMP/registry.json"
-          jq -e '.servers[] | select(.server.name == "io.github.Noetfield-Systems/machines-open-core" and (.server.remotes | any(.url == "https://machines-open-core.vercel.app/mcp"))) | .server | {name,version,remotes}' "$RUNNER_TEMP/registry.json"
+          for attempt in $(seq 1 24); do
+            if curl -fsSG 'https://registry.modelcontextprotocol.io/v0.1/servers' --data-urlencode 'search=io.github.Noetfield-Systems/machines-open-core' > "$RUNNER_TEMP/registry.json" && jq -e '.servers[] | select(.server.name == "io.github.Noetfield-Systems/machines-open-core" and (.server.remotes | any(.url == "https://mos.noetfield.com/mcp"))) | .server | {name,version,remotes}' "$RUNNER_TEMP/registry.json"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

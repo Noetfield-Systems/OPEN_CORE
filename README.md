@@ -2,7 +2,7 @@
 
 **Catch wrong quotations before publishing — with free, open-source instruments for AI agents and humans.**
 
-[Live demo](https://machines-open-core.vercel.app/quote-check?demo=1) · [Connect MCP](https://machines-open-core.vercel.app/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
+[Live demo](https://mos.noetfield.com/quote-check?demo=1) · [Connect MCP](https://mos.noetfield.com/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
 
 [Reproducible case study](docs/CASE-STUDY-QUOTE-INTEGRITY.md) · [Try your own workflow and share honest feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1)
 
@@ -24,7 +24,7 @@ uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote
 
 Exit 0: all quotations found; 1: at least one failed; 2: invalid input. No source upload for local execution. For CI use a reviewed immutable commit of the [quote-check action](actions/quote-check/action.yml). See [examples and usage](docs/QUOTE-CHECK.md).
 
-Public alpha. [Website](https://machines-open-core.vercel.app) · [Playground](https://machines-open-core.vercel.app/playground) · [API docs](https://machines-open-core.vercel.app/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
+Public alpha. [Website](https://mos.noetfield.com) · [Playground](https://mos.noetfield.com/playground) · [API docs](https://mos.noetfield.com/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
 ## Install
 
@@ -66,11 +66,11 @@ Select your agent in the installer. The skill contains instructions for local CL
 
 ## Connect your agent
 
-[Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21hY2hpbmVzLW9wZW4tY29yZS52ZXJjZWwuYXBwL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://machines-open-core.vercel.app/connect) · [Community](https://machines-open-core.vercel.app/community)
+[Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21vcy5ub2V0ZmllbGQuY29tL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://mos.noetfield.com/connect) · [Community](https://mos.noetfield.com/community)
 
-Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). The registry listing was previously verified; named-client testing is separate from configuration recipes.
+Official website: https://mos.noetfield.com. Remote MCP: `https://mos.noetfield.com/mcp`. Existing installations using the previous endpoint remain compatible. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). The registry listing was previously verified; named-client testing is separate from configuration recipes.
 
-[Provider connections](https://machines-open-core.vercel.app/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
+[Provider connections](https://mos.noetfield.com/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
 
 ## Build in public
 [Release plan](docs/RELEASE-PLAN.md) · [Feedback ledger](docs/FEEDBACK.json) · [Changelog](CHANGELOG.md) · [Release tracker](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) · [Human usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1). Automated scenarios are not human reviews.

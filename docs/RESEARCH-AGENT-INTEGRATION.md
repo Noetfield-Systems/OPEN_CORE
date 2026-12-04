@@ -10,7 +10,7 @@ python examples/research_agent_gate.py examples/research-agent-bundle.json
 Run from the cloned repository. The sample deliberately exits 1: two correct quotes, one quote attributed to the wrong source (even though it occurs in another source), one missing source. Use the existing source ID to look up the supplied snapshot, not the entire corpus. The script is a local integration example, not a new API or a new MCP tool. It does not retrieve documents or judge claims. An independently obtained digest is optional.
 
 ## Human and agent acceptance
-Use the free [web demo](https://machines-open-core.vercel.app/quote-check?demo=1), then try your own public passage. For private data run locally. For MCP use the existing quote_integrity tool with the cited source text; inspect structuredContent. The example code demonstrates how to enforce source attribution in an agent's publication gate.
+Use the free [web demo](https://mos.noetfield.com/quote-check?demo=1), then try your own public passage. For private data run locally. For MCP use the existing quote_integrity tool with the cited source text; inspect structuredContent. The example code demonstrates how to enforce source attribution in an agent's publication gate.
 
 ## Evidence of relevant existing workflows
 - [Hermes grounded citations](https://github.com/NousResearch/hermes-agent/blob/main/skills/research/grounded-citations/SKILL.md): existing literal quote rejection; potential interoperability reference, not an unserved buyer.
