@@ -1,4 +1,4 @@
-# MACHINES / OPEN_CORE
+# Noetfield Machines / OPEN_CORE
 
 **Catch wrong quotations before publishing — with free, open-source instruments for AI agents and humans.**
 
@@ -24,7 +24,7 @@ uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote
 
 Exit 0: all quotations found; 1: at least one failed; 2: invalid input. No source upload for local execution. For CI use a reviewed immutable commit of the [quote-check action](actions/quote-check/action.yml). See [examples and usage](docs/QUOTE-CHECK.md).
 
-Public alpha. [Website](https://mos.noetfield.com) · [Playground](https://mos.noetfield.com/playground) · [API docs](https://mos.noetfield.com/api/docs). Local-first, no account, no API key, no telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
+Public alpha. [Website](https://mos.noetfield.com) · [Playground](https://mos.noetfield.com/playground) · [API docs](https://mos.noetfield.com/api/docs). Local-first, no account or API key; optional browser usage analytics, off by default. No CLI telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
 
 ## Install
 
@@ -71,6 +71,9 @@ Select your agent in the installer. The skill contains instructions for local CL
 Official website: https://mos.noetfield.com. Remote MCP: `https://mos.noetfield.com/mcp`. Existing installations using the previous endpoint remain compatible. Public Alpha. See [launch kit](docs/LAUNCH.md) and [registry manifest](server.json). The registry listing was previously verified; named-client testing is separate from configuration recipes.
 
 [Provider connections](https://mos.noetfield.com/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
+
+## Adoption and privacy
+[Optional usage measurement, free-core commitment and distribution](docs/ADOPTION.md). Public source and quote content are not included in analytics. No payment is needed for any available public instrument.
 
 ## Build in public
 [Release plan](docs/RELEASE-PLAN.md) · [Feedback ledger](docs/FEEDBACK.json) · [Changelog](CHANGELOG.md) · [Release tracker](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) · [Human usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1). Automated scenarios are not human reviews.
