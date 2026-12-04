@@ -31,6 +31,7 @@ async function check(){
     const input={text:source.value,quotes:quotes.value.split(/\r?\n/).filter(q=>q.trim())};
     const mode=source.value===sampleText&&quotes.value===sampleQuotes?"sample":"own_source";
     const start=performance.now();
+    window.mosTrack?.("run_start",{machine:"quote_check",mode});
     try{
         if(!input.text.trim()||!input.quotes.length)throw Error("Add source text and at least one quotation.");
         if(input.quotes.length>30)throw Error("Check up to 30 quotations at a time.");
@@ -40,6 +41,7 @@ async function check(){
         const data=await res.json();
         if(!res.ok)throw Error(typeof data.detail==="string"?data.detail:"Check failed");
         last=data;lastRun={mode,outcome:"success",elapsed_ms:Math.round(performance.now()-start),checked:data.checked,found:data.found,failed:data.failed};
+        window.mosTrack?.("run_success",{machine:"quote_check",mode,latency:lastRun.elapsed_ms<1000?"under_1s":lastRun.elapsed_ms<5000?"1_to_5s":"over_5s"});
         increment(session,mode);if(remember.checked){increment(counts,mode);store()}summary();
         status.textContent=data.found+" of "+data.checked+" found · "+data.failed+" failed";
         by("qc-elapsed").textContent=(lastRun.elapsed_ms/1000).toFixed(2)+" s · round trip";
@@ -51,7 +53,7 @@ async function check(){
             results.append(card);
         }
         by("qc-export").disabled=false;
-    }catch(e){lastRun={mode,outcome:"error",elapsed_ms:Math.round(performance.now()-start)};status.textContent=e.message;results.append(node("p","notice","Check the source, quotation lines and connection, then retry."))}
+    }catch(e){window.mosTrack?.("run_error",{machine:"quote_check",mode});lastRun={mode,outcome:"error",elapsed_ms:Math.round(performance.now()-start)};status.textContent=e.message;results.append(node("p","notice","Check the source, quotation lines and connection, then retry."))}
     finally{setBusy(false)}
 }
 run.onclick=check;

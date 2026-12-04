@@ -5,7 +5,9 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError as PydanticValidationError
+from starlette.concurrency import run_in_threadpool
+from machines_open_core.adoption import AdoptionEvent, forward as forward_adoption
 from jsonschema.exceptions import ValidationError
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
@@ -24,7 +26,7 @@ async def lifespan(app):
     app.state.mcp_manager=manager
     async with manager.run():
         yield
-app=FastAPI(title="MACHINES Open Core API",version="0.1.0a3",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
+app=FastAPI(title="Noetfield Machines Open Core API",version="0.1.0a3",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
         manager=scope["app"].state.mcp_manager
@@ -52,7 +54,7 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
@@ -89,10 +91,28 @@ async def quote_check(request:Request):
         return JSONResponse(check_quotes(**data),headers={"Cache-Control":"no-store"})
     except (ValueError,TypeError,UnicodeError) as e:
         raise HTTPException(400,str(e)) from None
+@app.post("/api/adoption/event",include_in_schema=False)
+async def adoption_event(request:Request):
+    if request.headers.get("origin") not in ("https://mos.noetfield.com","https://machines-open-core.vercel.app"):
+        raise HTTPException(403,"Origin not allowed")
+    size=0; parts=[]
+    async for part in request.stream():
+        size+=len(part)
+        if size>2048:raise HTTPException(413,"Event too large")
+        parts.append(part)
+    try:
+        event=AdoptionEvent.model_validate_json(b"".join(parts))
+    except (PydanticValidationError,ValueError):
+        raise HTTPException(400,"Invalid analytics event") from None
+    try:
+        return JSONResponse(await run_in_threadpool(forward_adoption,event),headers={"Cache-Control":"no-store"})
+    except Exception:
+        raise HTTPException(503,"Analytics temporarily unavailable") from None
+
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
 @app.get("/.well-known/machines.json")
-def discovery():return {"name":"MACHINES","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
+def discovery():return {"name":"Noetfield Machines","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
 @app.get("/",include_in_schema=False)
 @app.get("/catalog",include_in_schema=False)
 @app.get("/playground",include_in_schema=False)
