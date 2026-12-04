@@ -39,6 +39,17 @@ jobs:
           grep -q '<mark>Revenue grew 12%' /tmp/verify.html
           grep -q 'Exact quotes: 1/2' /tmp/verify.svg
           echo MOS_VERIFY_REPORT_PASS
+      - name: Source-bound action rejects altered quote
+        id: verify_negative
+        continue-on-error: true
+        uses: ./actions/verify
+        with:
+          bundle: examples/verify-bundle.json
+          badge: /tmp/action-verify.svg
+      - name: Confirm source-bound action rejection and badge
+        run: |
+          test '${{ steps.verify_negative.outcome }}' = failure
+          grep -q 'Exact quotes: 1/2' /tmp/action-verify.svg
       - name: Built-in no-clone demo
         run: |
           machines-quote-check --demo > /tmp/demo.json
