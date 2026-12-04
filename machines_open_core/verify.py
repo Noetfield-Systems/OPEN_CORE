@@ -7,6 +7,9 @@ import json
 import posixpath
 import sys
 import zipfile
+import stat
+import subprocess
+import os
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
 from .quote_check import check_quotes
@@ -16,7 +19,9 @@ MAX_TEXT=1_000_000
 MAX_UNITS=200
 
 def bounded_read(path,limit):
+    if not path.is_file():raise ValueError("Regular file required")
     with path.open("rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):raise ValueError("Regular file required")
         data=f.read(limit+1)
     if len(data)>limit:raise ValueError("File exceeds documented size limit")
     return data
@@ -65,7 +70,7 @@ def epub_units(raw):
             units.append(("section",index,extract(body)))
         return units
 
-def load_source(path):
+def _load_source(path):
     raw=bounded_read(path,MAX_FILE)
     suffix=path.suffix.lower()
     if suffix==".pdf":
@@ -88,6 +93,18 @@ def load_source(path):
     if not any(x[2].strip() for x in units):raise ValueError("No extractable text; OCR is not included")
     return {"units":units,"sha256":hashlib.sha256(raw).hexdigest(),"empty_units":sum(not x[2].strip() for x in units)}
 
+def load_source(path):
+    # Isolate document parsing in a short-lived process. No shell, no network
+    # operations in the parser. This is not a security sandbox.
+    if path.suffix.lower() not in (".pdf",".epub"):
+        return _load_source(path)
+    try:
+        proc=subprocess.run([sys.executable,"-m","machines_open_core.verify","--parse-worker",str(path)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20,check=False)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Document parsing timed out after 20 seconds") from None
+    if proc.returncode or len(proc.stdout)>8*1024*1024:raise ValueError("Unsupported document or extraction resource limit")
+    return json.loads(proc.stdout)
+
 def verify(bundle,base):
     if not isinstance(bundle,dict) or set(bundle)-{"sources","citations"}:raise ValueError("Invalid bundle")
     sources=bundle["sources"];citations=bundle["citations"]
@@ -98,7 +115,9 @@ def verify(bundle,base):
     for sid,source in sources.items():
         if not isinstance(sid,str) or not sid or len(sid)>160 or not isinstance(source,dict) or set(source)-{"file","expected_sha256"}:
             raise ValueError("Invalid source declaration")
-        target=(base/str(source["file"])).resolve()
+        name=source["file"]
+        if not isinstance(name,str) or not name or Path(name).is_absolute() or urlsplit(name).scheme:raise ValueError("Local relative source path required")
+        target=(base/name).resolve()
         if not target.is_relative_to(base.resolve()):raise ValueError("Source must be inside bundle directory")
         doc=load_source(target)
         total+=sum(len(x[2]) for x in doc["units"])
@@ -145,8 +164,8 @@ def render_report(result):
 
 def badge(result):
     passed=result["failed"]==0
-    label=f'Exact quotes: {result["found"]}/{result["checked"]}'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="170" height="24" role="img" aria-label="{label}"><rect width="170" height="24" rx="4" fill="{("#287449" if passed else "#93622c")}"/><text x="85" y="16" fill="white" text-anchor="middle" font-family="sans-serif" font-size="12">{label}</text></svg>'
+    label=f'Quote-checked: {result["found"]}/{result["checked"]}'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="190" height="24" role="img" aria-label="{label}"><rect width="190" height="24" rx="4" fill="{("#287449" if passed else "#93622c")}"/><text x="95" y="16" fill="white" text-anchor="middle" font-family="sans-serif" font-size="12">{label}</text></svg>'
 
 def main(argv=None):
     p=argparse.ArgumentParser(prog="machines verify",description="Verify explicitly supplied quotations against local cited files.")
@@ -165,3 +184,15 @@ def main(argv=None):
     except Exception as exc:
         print("Verification failed: "+type(exc).__name__+"; check local bundle, supported formats, bounds and output paths.",file=sys.stderr)
         return 2
+
+if __name__=="__main__":
+    if len(sys.argv)==3 and sys.argv[1]=="--parse-worker":
+        try:
+            if sys.platform.startswith("linux"):
+                import resource
+                resource.setrlimit(resource.RLIMIT_AS,(768*1024*1024,768*1024*1024))
+                resource.setrlimit(resource.RLIMIT_CPU,(15,16))
+            print(json.dumps(_load_source(Path(sys.argv[2])),ensure_ascii=False))
+        except Exception:
+            sys.exit(2)
+    else:sys.exit(main())
