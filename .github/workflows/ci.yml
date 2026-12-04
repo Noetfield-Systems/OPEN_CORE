@@ -114,12 +114,6 @@ jobs:
           python -c 'import json; r=json.load(open("dist/public-evidence.json")); assert (r["found"],r["failed"])==(1,1); assert r["citations"][1]["nearby_passage"]'
           python deploy/cloudflare/prepare.py "$RUNNER_TEMP/mos-adapter-check" mos-open-core-edge.sina-kazemnezhad-ca.workers.dev "$GITHUB_SHA"
           echo MOS_CLEAN_WHEEL_AND_ADAPTER_PASS
-      - name: Record actual public-source product demonstration
-        run: |
-          set -euo pipefail
-          uvicorn app:app --host 127.0.0.1 --port 8001 > /tmp/mos-demo.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/api/health && break; sleep 1; done
-          python benchmarks/record_evidence_demo.py
       - uses: actions/upload-artifact@v4
         with:
           name: distribution
@@ -151,6 +145,54 @@ jobs:
           gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" --json tagName,url,assets,isPrerelease
 
 
+  demo-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install '.[web]' playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Install video encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Record actual browser demonstration
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          uvicorn app:app --host 127.0.0.1 --port 8001 > /tmp/mos-demo.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/api/health && break; sleep 1; done
+          python benchmarks/record_evidence_demo.py
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 dist/machines-demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-browser-demo
+          path: dist/
+  release-demo:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [release-evidence-a5, demo-assets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-browser-demo
+          path: demo
+      - name: Attach real browser media to matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0a5" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh release upload v0.1.0a5 demo/* --repo "$GITHUB_REPOSITORY"
+          gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" --json url,assets
+          
   public-smoke:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
