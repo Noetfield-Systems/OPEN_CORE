@@ -56,6 +56,14 @@ The shared FastAPI app exposes `/api/machines`, `/api/run/{machine}`, `/api/open
 - [MCP integration guide](docs/INTEGRATIONS.md)
 - [Benchmark evidence and evaluation methodology](docs/EVALUATION.md)
 
+## Install the agent skill
+
+```sh
+npx skills add Noetfield-Systems/OPEN_CORE --skill quote-check
+```
+
+Select your agent in the installer. The skill contains instructions for local CLI or public MCP execution; it does not install or authorize an MCP server automatically. Review the [skill source](skills/quote-check/SKILL.md). Set `DISABLE_TELEMETRY=1` to opt out of the upstream installer’s telemetry. Directory indexing and named-client runtime use are separate from installation.
+
 ## Connect your agent
 
 [Add to Cursor](https://cursor.com/install-mcp?name=MACHINES&config=eyJ1cmwiOiJodHRwczovL21hY2hpbmVzLW9wZW4tY29yZS52ZXJjZWwuYXBwL21jcCJ9) · [Claude, ChatGPT, Codex setup](https://machines-open-core.vercel.app/connect) · [Community](https://machines-open-core.vercel.app/community)
