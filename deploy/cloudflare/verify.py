@@ -6,6 +6,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
@@ -17,6 +18,9 @@ p.add_argument("sha")
 p.add_argument("--analytics",action="store_true")
 args=p.parse_args()
 base=args.base.rstrip("/")
+parsed=urlsplit(base)
+assert not parsed.username and not parsed.password and not parsed.query and not parsed.fragment
+assert (parsed.scheme=="https" and parsed.hostname in ("mos.noetfield.com","mos-open-core-edge.sina-kazemnezhad-ca.workers.dev") and parsed.port is None and not parsed.path) or base=="http://127.0.0.1:8787"
 names={"quote_integrity":"quote","outreach_signal_review":"signals","opportunity_cost":"economics","parse_document":"parse_document","entity_candidates":"entity_candidates","vector_retrieval":"vector_retrieval"}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -47,7 +51,7 @@ print("MOS_CF_SOURCE_PASS",args.sha,flush=True)
 for path in ("/","/connect","/catalog","/privacy","/terms","/quote-check","/docs"):
     html=request(path,raw=True)
     assert ('<section id="'+(path.strip("/") or "home")+'">').encode() in html,path
-assert b"mos.noetfield.com" in request("/llms.txt",raw=True)
+assert b"https://mos.noetfield.com/mcp" in request("/llms.txt",raw=True)
 assert len(request("/assets/site.js",raw=True))>1000
 assert len(request("/api/machines")["machines"])==len(TOOLS)
 assert "paths" in request("/api/openapi.json")
@@ -73,6 +77,10 @@ for i,t in enumerate(listed,3):
     assert not out.get("isError"),name
     assert out["structuredContent"]==json.loads(out["content"][0]["text"])==rest==expected,name
     print("MOS_CF_REST_MCP_PARITY",name,flush=True)
+marker="MOS_SYNTHETIC_INVALID_INPUT_9876"
+invalid=rpc(20,"tools/call",{"name":"quote_integrity","arguments":{"text":marker,"quote":marker,"expected_sha256":marker}})
+assert invalid.get("isError") is True and marker not in json.dumps(invalid),"MCP error redaction failed"
+print("MOS_CF_MCP_ERROR_REDACTION_PASS",flush=True)
 r=request("/api/quote-check",{"text":"A. B.","quotes":["A.","C."]})
 assert r["found"]==1 and r["failed"]==1
 request("/api/run/quote_integrity",b"x"*262145,status=413)
