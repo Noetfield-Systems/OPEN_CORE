@@ -1,13 +1,13 @@
 # MACHINES Open Core
-Six public alpha instruments. https://machines-open-core.vercel.app/connect
-MCP: https://machines-open-core.vercel.app/mcp
-Catalog: https://machines-open-core.vercel.app/api/machines
-OpenAPI: https://machines-open-core.vercel.app/api/openapi.json
+Six public alpha instruments. https://mos.noetfield.com/connect
+MCP: https://mos.noetfield.com/mcp
+Catalog: https://mos.noetfield.com/api/machines
+OpenAPI: https://mos.noetfield.com/api/openapi.json
 No external truth verification. Use local tools for private input.
 
 ## First useful workflow
-Quote check: https://machines-open-core.vercel.app/quote-check?demo=1
-Batch API: POST https://machines-open-core.vercel.app/api/quote-check with text and quotes (array of strings).
+Quote check: https://mos.noetfield.com/quote-check?demo=1
+Batch API: POST https://mos.noetfield.com/api/quote-check with text and quotes (array of strings).
 Agent skill: https://github.com/Noetfield-Systems/OPEN_CORE/blob/main/skills/quote-check/SKILL.md
 Local demo: uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo
 Do not transmit confidential sources. Exact matching is not semantic truth verification.
