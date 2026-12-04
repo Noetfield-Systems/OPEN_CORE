@@ -77,6 +77,20 @@ class VerifyReport(unittest.TestCase):
         self.assertEqual(row["status"],"not_found")
         self.assertIn("probable cause",row["nearby_passage"]["passage"])
         self.assertTrue(any("reasonable suspicion" in d["quote"] and "probable cause" in d["source"] for d in row["nearby_passage"]["changes"]))
+    def test_local_comparison_is_advisory_and_escaped(self):
+        (self.base/"a.txt").write_text("Title\nThe public source requires probable cause before issuance.",encoding="utf-8")
+        q="The public source requires reasonable suspicion before issuance."
+        result=verify(self.bundle("a.txt",[q]),self.base)
+        row=result["citations"][0]
+        self.assertEqual(result["found"],0)
+        self.assertEqual(row["status"],"not_found")
+        self.assertEqual(row["nearby_passage"]["kind"],"text")
+        self.assertEqual(row["nearby_passage"]["line"],2)
+        self.assertIn("probable cause",row["nearby_passage"]["passage"])
+        report=render_report(result)
+        self.assertIn("Possible nearby wording (not verified)",report)
+        self.assertIn("<del>reasonable suspicion</del>",report)
+        self.assertIn("<ins>probable cause</ins>",report)
     def test_parser_timeout(self):
         from unittest.mock import patch
         import subprocess
