@@ -1,6 +1,8 @@
 """Public remote acceptance from outside the hosting platform."""
-import json,time,urllib.request
-BASE="https://mos.noetfield.com"
+import json,time,urllib.request,os
+BASE=os.environ.get("MACHINES_PUBLIC_BASE","https://mos.noetfield.com")
+assert BASE in ("https://mos.noetfield.com","https://machines-open-core.vercel.app")
+print("PUBLIC_BASE",BASE)
 def request(path,body=None,headers=None):
     h={"Accept":"application/json",**(headers or {})}
     if body is not None:h["Content-Type"]="application/json"
