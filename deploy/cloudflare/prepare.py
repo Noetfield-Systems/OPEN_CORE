@@ -101,7 +101,7 @@ config={
     "ratelimits":[{"name":"MOS_RATE_LIMIT","namespace_id":"1850462371","simple":{"limit":60,"period":60}}],
     "observability":{"enabled":False}
 }
-(dest/"wrangler.json").write_text(json.dumps(config,indent=2)+"\n")
+(dest/"wrangler.jsonc").write_text(json.dumps(config,indent=2)+"\n")
 (dest/"pyproject.toml").write_text("""[project]
 name = "mos-cloudflare-runtime"
 version = "0.1.0"
