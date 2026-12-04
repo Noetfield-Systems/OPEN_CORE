@@ -1,4 +1,4 @@
-# MACHINES Open Core
+# Noetfield Machines Open Core
 Six public alpha instruments. https://mos.noetfield.com/connect
 MCP: https://mos.noetfield.com/mcp
 Catalog: https://mos.noetfield.com/api/machines
@@ -11,3 +11,5 @@ Batch API: POST https://mos.noetfield.com/api/quote-check with text and quotes (
 Agent skill: https://github.com/Noetfield-Systems/OPEN_CORE/blob/main/skills/quote-check/SKILL.md
 Local demo: uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo
 Do not transmit confidential sources. Exact matching is not semantic truth verification.
+
+Official website: https://mos.noetfield.com. All currently published core instruments remain free. Optional browser analytics never includes source documents or quotations; no CLI telemetry.
