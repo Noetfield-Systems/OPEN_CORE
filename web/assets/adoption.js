@@ -32,6 +32,8 @@ function track(event,extra={}){
 }
 window.mosTrack=track;
 function activate(){
+ if(permitted){$("mos-analytics-banner").hidden=true;return}
+ if(typeof crypto.randomUUID!=="function"){deactivate();return}
  permitted=true;
  const old=read(idKey);browserId=/^[0-9a-f]{32}$/.test(old||"")?old:crypto.randomUUID().replaceAll("-","");
  write(idKey,browserId);write(key,"yes");
