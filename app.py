@@ -58,7 +58,7 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","public_controls":"bounded-v1","production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
