@@ -11,7 +11,7 @@ def request(path,body=None,headers=None):
 for attempt in range(12):
     try:
         health=request("/api/health")
-        if health["version"]=="0.1.0a3" and health["machines"]==6 and health.get("quote_check") is True:break
+        if health["version"]=="0.1.0a3" and health["machines"]==6 and health.get("quote_check") is True and health.get("public_controls")=="bounded-v1":break
     except Exception:pass
     time.sleep(10)
 else:raise RuntimeError("Expected production version not available")
@@ -33,3 +33,8 @@ print("PUBLIC_PROTOCOL_ACCEPTANCE 6/6")
 r=request("/api/quote-check",{"text":"A. B.","quotes":["A.","B.","C."]})
 assert r["found"]==2 and r["failed"]==1 and r["quotes"][0]["location"]["line"]==1
 print("PUBLIC_QUOTE_CHECK 2 found / 1 rejected")
+for path in ("catalog","docs","benchmarks","playground","privacy","terms"):
+    with urllib.request.urlopen(BASE+"/"+path,timeout=15) as response:
+        html=response.read().decode()
+        assert response.status==200 and '<section id="'+path+'">' in html and '<section id="home" hidden>' in html,path
+print("PUBLIC_ROUTE_SELECTION_PASS")

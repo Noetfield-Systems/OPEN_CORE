@@ -1,9 +1,11 @@
 """One serverless application using the existing SDK, not a second engine."""
 import json
+import re
+from decimal import DecimalException
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError as PydanticValidationError
 from starlette.concurrency import run_in_threadpool
@@ -13,7 +15,9 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.routing import Route
 from machines_open_core import SPEC, invoke, TOOLS
-from machines_open_core.mcp_server import server
+from machines_open_core.mcp_server import make_server
+from machines_open_core.public_runtime import measure
+server=make_server(hosted=True)
 from machines_open_core.quote_check import check_quotes
 
 ROOT=Path(__file__).resolve().parent
@@ -54,7 +58,7 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","public_controls":"bounded-v1","production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
@@ -73,9 +77,10 @@ async def run(machine:str,request:Request):
     try:
         payload=json.loads(b"".join(parts))
         if not isinstance(payload,dict) or set(payload)!={"inputs"}:raise ValueError("Expected inputs object")
-        result=invoke(machine,payload["inputs"])
+        with measure(machine,"rest"):
+            result=await run_in_threadpool(invoke,machine,payload["inputs"])
         return JSONResponse({"machine":machine,"result":result,"status":"public-alpha"},headers={"Cache-Control":"no-store"})
-    except (ValueError,KeyError,TypeError,ValidationError):
+    except (ValueError,KeyError,TypeError,ValidationError,DecimalException,OverflowError,RecursionError):
         raise HTTPException(400,"Invalid input; see machine schema") from None
 @app.post("/api/quote-check")
 async def quote_check(request:Request):
@@ -88,9 +93,11 @@ async def quote_check(request:Request):
         data=json.loads(b"".join(parts))
         if not isinstance(data,dict) or not {"text","quotes"}<=set(data) or set(data)-{"text","quotes","expected_sha256"}:
             raise ValueError("Provide source text and quotations")
-        return JSONResponse(check_quotes(**data),headers={"Cache-Control":"no-store"})
-    except (ValueError,TypeError,UnicodeError) as e:
-        raise HTTPException(400,str(e)) from None
+        with measure("quote_check","rest"):
+            result=await run_in_threadpool(check_quotes,**data)
+        return JSONResponse(result,headers={"Cache-Control":"no-store"})
+    except (ValueError,TypeError,UnicodeError,RecursionError):
+        raise HTTPException(400,"Invalid source or quotation input; see documented limits") from None
 @app.post("/api/adoption/event",include_in_schema=False)
 async def adoption_event(request:Request):
     if request.headers.get("origin") not in ("https://mos.noetfield.com","https://machines-open-core.vercel.app"):
@@ -112,7 +119,7 @@ async def adoption_event(request:Request):
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
 @app.get("/.well-known/machines.json")
-def discovery():return {"name":"Noetfield Machines","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT},"production_verified":False}
+def discovery():return {"name":"Noetfield Machines","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT,"entity_name_pair_work":8000000,"decimal_digits":28,"decimal_exponent_min":-18,"decimal_exponent_max":18},"production_verified":False}
 @app.get("/",include_in_schema=False)
 @app.get("/catalog",include_in_schema=False)
 @app.get("/playground",include_in_schema=False)
@@ -123,5 +130,17 @@ def discovery():return {"name":"Noetfield Machines","version":"0.1.0a3","status"
 @app.get("/connect",include_in_schema=False)
 @app.get("/community",include_in_schema=False)
 @app.get("/connections",include_in_schema=False)
-def page():return FileResponse(ROOT/"web"/"index.html")
+@app.get("/privacy",include_in_schema=False)
+@app.get("/terms",include_in_schema=False)
+def page(request:Request):
+    # Render the selected route in HTML even before JS, for crawlers and no-JS readers.
+    route=request.url.path.strip("/") or "home"
+    html=(ROOT/"web"/"index.html").read_text()
+    html=re.sub(r'<section id="([a-z-]+)"(?: hidden)?>',lambda m:'<section id="'+m[1]+'"'+('' if m[1]==route else ' hidden')+'>',html)
+    canonical="https://mos.noetfield.com"+request.url.path
+    html=html.replace('rel="canonical" href="https://mos.noetfield.com/"','rel="canonical" href="'+canonical+'"').replace('property="og:url" content="https://mos.noetfield.com/"','property="og:url" content="'+canonical+'"')
+    if route!="home":
+        title=route.replace("-"," ").title()+" | Noetfield Machines"
+        html=re.sub(r"<title>[^<]*</title>","<title>"+title+"</title>",html,count=1)
+    return HTMLResponse(html)
 app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")

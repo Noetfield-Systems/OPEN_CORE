@@ -99,12 +99,19 @@ class Browser(unittest.TestCase):
                     page.locator("#run").click()
                     page.wait_for_function("document.getElementById('runstatus').textContent.startsWith('Completed')")
                     self.assertIn("Sample document",page.locator("#output").inner_text())
-                    for path in ["docs","integrations","benchmarks","connect","community","connections"]:
+                    for path in ["docs","integrations","benchmarks","connect","community","connections","privacy","terms"]:
                         page.goto(BASE+"/"+path)
                         self.assertTrue(page.locator("#"+path).is_visible())
                         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),viewport["width"]+1)
                         if path in ("connect","connections"):page.screenshot(path=str(OUT/f"{path}-{viewport['width']}.png"),full_page=True,animations="disabled")
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),viewport["width"]+1)
                     page.close()
+                # Validate server-rendered route selection without JavaScript.
+                plain=browser.new_page(java_script_enabled=False)
+                for path in ["catalog","docs","benchmarks","playground","privacy","terms"]:
+                    plain.goto(BASE+"/"+path)
+                    self.assertTrue(plain.locator("#"+path).is_visible())
+                    self.assertFalse(plain.locator("#home").is_visible())
+                plain.close()
             finally:browser.close()
 if __name__=="__main__":unittest.main()

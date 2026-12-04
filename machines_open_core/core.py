@@ -98,12 +98,19 @@ def amount(value, *, signed=False):
         return None
     if isinstance(value,bool) or not isinstance(value,(int,str,Decimal)):
         raise ValueError("exact decimal required")
+    if isinstance(value,str) and len(value)>80:
+        raise ValueError("decimal length exceeds bound")
+    if isinstance(value,int) and value.bit_length()>128:
+        raise ValueError("integer magnitude exceeds bound")
     try:
         v=Decimal(value)
     except InvalidOperation as exc:
         raise ValueError("invalid decimal") from exc
     if not v.is_finite() or (not signed and v<0):
         raise ValueError("invalid amount")
+    parts=v.as_tuple()
+    if len(parts.digits)>28 or not -18<=parts.exponent<=18 or v.adjusted()>18:
+        raise ValueError("decimal precision or exponent exceeds bound")
     return v
 
 def fmt(value):

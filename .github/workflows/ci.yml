@@ -5,10 +5,21 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Redacted public history scan
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o "$dir/gitleaks.tar.gz"
+          tar -xzf "$dir/gitleaks.tar.gz" -C "$dir" gitleaks
+          "$dir/gitleaks" git --redact=100 --no-banner --log-opts="--all" .
+          echo PUBLIC_HISTORY_SCAN_PASS
+          git log --max-parents=0 --all --format="PUBLIC_ROOT %H"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

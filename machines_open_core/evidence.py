@@ -94,6 +94,13 @@ def entity_candidates(records: list[dict], threshold: float=.8):
         if not names[0]:
             raise ValueError("nonempty name required")
         prepared.append((r,[n for n in names if n],domain(r.get("domain"))))
+    # Bound pairwise name-character comparisons before SequenceMatcher work.
+    work=0; prior=0
+    for _, names, _ in prepared:
+        size=sum(len(n) for n in names)
+        work+=prior*size
+        if work>8_000_000: raise ValueError("entity comparison work budget exceeded")
+        prior+=size
     out=[]
     for i,(a,an,ad) in enumerate(prepared):
         for b,bn,bd in prepared[i+1:]:

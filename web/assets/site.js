@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const paths=["home","catalog","playground","docs","integrations","benchmarks","connect","community","connections","quote-check"];
+const paths=["home","catalog","playground","docs","integrations","benchmarks","connect","community","connections","quote-check","privacy","terms"];
 const route=location.pathname.replace(/^\//,"")||"home";
 const canonical="https://mos.noetfield.com"+(paths.includes(route)&&route!=="home"?"/"+route:"/");
 document.querySelector('link[rel="canonical"]')?.setAttribute("href",canonical);
