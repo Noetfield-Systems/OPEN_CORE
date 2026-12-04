@@ -47,6 +47,7 @@ for attempt in range(20):
     time.sleep(2)
 else:raise RuntimeError("Cloudflare source release not available")
 assert h["runtime"]=="cloudflare-python" and h["machines"]==len(TOOLS) and h["public_controls"]=="bounded-v1"
+assert h["version"]=="0.1.0a4" and h["adoption_status"]=="paused"
 print("MOS_CF_SOURCE_PASS",args.sha,flush=True)
 for path in ("/","/connect","/catalog","/privacy","/terms","/quote-check","/docs"):
     html=request(path,raw=True)
@@ -87,6 +88,9 @@ request("/api/run/quote_integrity",b"x"*262145,status=413)
 request("/api/adoption/event",{"event":"page_view"},headers={"Origin":"https://unrelated.example"},status=403)
 if args.analytics:
     r=request("/api/adoption/event",{"event":"qa_probe","page":"/quote-check","channel":"direct","browser_id":"00000000000000000000000000000001"},headers={"Origin":"https://mos.noetfield.com"})
-    assert r["ok"] is True and r["event_id"]
-    print("MOS_CF_QA_ANALYTICS_ACCEPTED",r["event_id"],flush=True)
+    assert r=={"ok":False,"status":"paused"}
+    assert b"mos-analytics-allow" not in request("/",raw=True)
+    assert b"window.mosTrack=()=>{}" in request("/assets/adoption.js",raw=True)
+    print("MOS_CF_ANALYTICS_PAUSED_NO_COLLECTION",flush=True)
+    assert request("/api/quote-check",{"text":"After optional pause.","quotes":["After optional pause."]})["found"]==1
 print("MOS_CF_PARITY_PASS",base,flush=True)
