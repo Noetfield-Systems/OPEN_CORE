@@ -79,3 +79,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python benchmarks/public_smoke.py
+      - name: Existing MCP client compatibility
+        env:
+          MACHINES_PUBLIC_BASE: https://machines-open-core.vercel.app
+        run: python benchmarks/public_smoke.py
