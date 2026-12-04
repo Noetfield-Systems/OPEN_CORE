@@ -51,6 +51,19 @@ s=change(s,'(ROOT/"web"/"index.html").read_text()','INDEX')
 s=change(s,'await run_in_threadpool(forward_adoption,event)','await forward_adoption(event)')
 s=change(s,'app.mount("/assets",StaticFiles(directory=ROOT/"web"/"assets"),name="assets")','')
 s=change(s,'"public_controls":"bounded-v1"','"public_controls":"bounded-v1","runtime":"cloudflare-python","source_sha":'+repr(sha))
+# Release identity and optional analytics pause for the hosted Worker.
+s=s.replace('"version":"0.1.0a3"','"version":"0.1.0a4","engine_version":"0.1.0a3"')
+s=s.replace('version="0.1.0a3"','version="0.1.0a4"')
+s=s.replace('"runtime":"cloudflare-python"','"runtime":"cloudflare-python","adoption_status":"paused"')
+s=change(s,'    try:\n        return JSONResponse(await forward_adoption(event),headers={"Cache-Control":"no-store"})\n    except Exception:\n        raise HTTPException(503,"Analytics temporarily unavailable") from None','    return JSONResponse({"ok":False,"status":"paused"},headers={"Cache-Control":"no-store"})')
+html=(ROOT/"web/index.html").read_text().replace("Optional usage analytics: off","Optional usage analytics: temporarily unavailable")
+html=html.replace('<button class="outline" id="mos-analytics-manage">Privacy preferences</button>','<a href="/privacy">Privacy</a>')
+html=html.replace("<h2>Optional usage analytics</h2>","<h2>Optional usage analytics</h2><p>Central browser analytics is paused on this release. No browser adoption events are collected here. Local usage counters and voluntary feedback remain available.</p>")
+html=html.replace('<script src="/assets/adoption.js" defer></script>','')
+html=re.sub(r'<aside class="mos-analytics-banner"[^>]*>.*?</aside>',"",html,flags=re.S)
+(src/"embedded_data.py").write_text("EXAMPLES="+repr(examples)+"\nINDEX="+repr(html)+"\nLLMS="+repr((ROOT/"web/llms.txt").read_text())+"\n")
+(dest/"public"/"assets"/"adoption.js").write_text('"use strict";window.mosTrack=()=>{};\n')
+
 (src/"app.py").write_text(s)
 p=pkg/"adoption.py"
 s=p.read_text()
@@ -73,10 +86,29 @@ s=s[:start]+'''    async def send():
 p.write_text(s)
 (src/"entry.py").write_text('''"""Native Cloudflare entry; ASGI keeps the existing application and MCP SDK."""
 from urllib.parse import urlsplit
+import time, hashlib
 from workers import WorkerEntrypoint, Response, asgi
 from pyodide.ffi import to_js
 from js import Object
 from app import app
+
+# Per-isolate guard complements the regional approximate provider limiter.
+# Bounded ephemeral keys; no persistent identifiers or request contents.
+_bursts={}
+_window=-1
+def local_allow(ip):
+    global _window
+    window=int(time.time())//60
+    if window!=_window:
+        _bursts.clear()
+        _window=window
+    key=hashlib.sha256(ip.encode()).digest()
+    if key not in _bursts and len(_bursts)>=4096:
+        return True
+    count=_bursts.get(key,0)
+    if count>=60:return False
+    _bursts[key]=count+1
+    return True
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
@@ -92,7 +124,7 @@ class Default(WorkerEntrypoint):
                 except (ValueError,TypeError):return Response.json({"detail":"Invalid content length"},status=400)
             ip=request.headers.get("cf-connecting-ip") or "local"
             result=await self.env.MOS_RATE_LIMIT.limit(to_js({"key":str(ip)},dict_converter=Object.fromEntries))
-            if not result.success:return Response.json({"detail":"Rate limited"},status=429,headers={"Retry-After":"60"})
+            if not result.success or not local_allow(str(ip)):return Response.json({"detail":"Rate limited"},status=429,headers={"Retry-After":"60"})
         return await asgi.fetch(app,request,self.env)
 ''')
 config={
