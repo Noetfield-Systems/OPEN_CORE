@@ -1,8 +1,8 @@
 # Noetfield Machines / OPEN_CORE
 
-**Catch wrong quotations before publishing — with free, open-source instruments for AI agents and humans.**
+**Machines — The Evidence Layer for AI.** Catch wrong quotations before publishing with free, open-source instruments for AI agents and humans.
 
-[Live demo](https://mos.noetfield.com/quote-check?demo=1) · [Connect MCP](https://mos.noetfield.com/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
+[Public source demo](https://mos.noetfield.com/quote-check?demo=public) · [Synthetic quick demo](https://mos.noetfield.com/quote-check?demo=1) · [Connect MCP](https://mos.noetfield.com/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
 
 [Reproducible case study](docs/CASE-STUDY-QUOTE-INTEGRITY.md) · [Try your own workflow and share honest feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1)
 
@@ -25,6 +25,14 @@ uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote
 Exit 0: all quotations found; 1: at least one failed; 2: invalid input. No source upload for local execution. For CI use a reviewed immutable commit of the [quote-check action](actions/quote-check/action.yml). See [examples and usage](docs/QUOTE-CHECK.md).
 
 Public alpha. [Website](https://mos.noetfield.com) · [Playground](https://mos.noetfield.com/playground) · [API docs](https://mos.noetfield.com/api/docs). Local-first, no account or API key; optional browser usage analytics, off by default. No CLI telemetry. Six instruments: document snapshots, quote integrity, entity candidates, vector retrieval, commercial signal review, and opportunity cost. No independent semantic verification or production claim.
+
+## Reproducible public-source demonstration
+
+See [the National Archives fixture](examples/public-evidence/README.md). Release artifacts include the actual browser recording (GIF/MP4) and downloadable evidence reports when the release has been published. The alteration is intentional and is not a recorded AI model output.
+
+## Professional integration and assessment
+
+The free core remains free. For AI citation integrity assessments, RAG evidence integration, batch verification implementation, or private deployment engineering, [request a scoped proposal](mailto:operations@noetfield.com?subject=Machines%20evidence%20engineering%20inquiry). Deliverables, acceptance, price and payment terms are agreed in writing before paid work. A managed hosted SLA or unlimited processing is not offered as a live product.
 
 ## Install
 

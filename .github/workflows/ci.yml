@@ -95,11 +95,104 @@ jobs:
           name: browser-evidence
           path: browser-evidence/
       - run: python -m build
+      - name: Clean wheel installation and public source evidence report
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/mos-release-install"
+          wheel="$(find "$PWD/dist" -name '*.whl' -print -quit)"
+          "$RUNNER_TEMP/mos-release-install/bin/pip" install "${wheel}[documents]"
+          (
+            cd "$RUNNER_TEMP"
+            "$RUNNER_TEMP/mos-release-install/bin/machines" --list >/dev/null
+            "$RUNNER_TEMP/mos-release-install/bin/machines-quote-check" --demo >/dev/null
+          )
+          set +e
+          "$RUNNER_TEMP/mos-release-install/bin/machines" verify examples/public-evidence/bundle.json --report dist/public-evidence.html --badge dist/public-evidence.svg > dist/public-evidence.json
+          code=$?
+          set -e
+          test "$code" = 1
+          python -c 'import json; r=json.load(open("dist/public-evidence.json")); assert (r["found"],r["failed"])==(1,1); assert r["citations"][1]["nearby_passage"]'
+          python deploy/cloudflare/prepare.py "$RUNNER_TEMP/mos-adapter-check" mos-open-core-edge.sina-kazemnezhad-ca.workers.dev "$GITHUB_SHA"
+          echo MOS_CLEAN_WHEEL_AND_ADAPTER_PASS
       - uses: actions/upload-artifact@v4
         with:
           name: distribution
           path: dist/
 
+  release-evidence-a5:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist
+      - name: Publish verified GitHub prerelease (independent of hosted smoke)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f dist/machines_open_core-0.1.0a5-py3-none-any.whl
+          test -f dist/machines_open_core-0.1.0a5.tar.gz
+          if gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; no overwrite."
+            exit 0
+          fi
+          gh release create v0.1.0a5 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Machines 0.1.0a5 — Evidence Layer" --notes "Local PDF/EPUB/TXT/MD verification, advisory passage comparison, editable quote extraction, HTML/JSON evidence export, six existing REST/MCP tools. Includes a deliberately altered public-source demonstration. Exact quotation containment is not source authentication or factual truth. Hosted deployment and PyPI publication are separately verified."
+          gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" --json tagName,url,assets,isPrerelease
+
+
+  demo-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install '.[web]' playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Install video encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Record actual browser demonstration
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          uvicorn app:app --host 127.0.0.1 --port 8001 > /tmp/mos-demo.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/api/health && break; sleep 1; done
+          python benchmarks/record_evidence_demo.py
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 dist/machines-demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-browser-demo
+          path: dist/
+  release-demo:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [release-evidence-a5, demo-assets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-browser-demo
+          path: demo
+      - name: Attach real browser media to matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0a5" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh release upload v0.1.0a5 demo/* --repo "$GITHUB_REPOSITORY"
+          gh release view v0.1.0a5 --repo "$GITHUB_REPOSITORY" --json url,assets
+          
   public-smoke:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
@@ -112,6 +205,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python benchmarks/public_smoke.py
+      - name: Live branded desktop and mobile evidence acceptance
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python benchmarks/live_evidence_browser.py
       - name: Existing MCP client compatibility
         env:
           MACHINES_PUBLIC_BASE: https://machines-open-core.vercel.app

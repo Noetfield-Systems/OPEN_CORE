@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a5 — Evidence Layer release candidate
+- Local source-bound TXT/MD, text-layer PDF and EPUB quotation verification, exact extracted-text locations, advisory lexical comparison and word-level differences.
+- Paste-to-Verify suggestions, user-editable quotations, public source example, JSON and script-free HTML export.
+- Bounded local parsing, path confinement, output escaping and opt-in sharing; no semantic truth or source-authenticity guarantee.
+- Existing six REST/MCP tools retained. Cloudflare adapter uses the same source; candidate acceptance and production deployment are separate from source release.
+- GitHub distribution and PyPI publication are separately verified, not implied by this entry.
+
 ## Unreleased — free usability and feedback loop
 - Added guided own-source text import, stale-result invalidation, execution-time display and optional local repeat-use counts. Feedback drafts include a content-free attempt receipt and optional user rating. No account, automatic feedback submission or persistent counters without opt-in. External adoption remains to be validated.
 

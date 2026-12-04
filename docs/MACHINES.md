@@ -1,4 +1,4 @@
-# Machine reference — 0.1.0a3
+# Machine reference — 0.1.0a5
 
 All six public machines are Alpha. No independent semantic or production verification is claimed. Inputs are caller-supplied. See the canonical [machine spec](../machines_open_core/spec.json).
 

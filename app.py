@@ -1,5 +1,6 @@
 """One serverless application using the existing SDK, not a second engine."""
 import json
+import os
 import re
 from decimal import DecimalException
 from contextlib import asynccontextmanager
@@ -30,7 +31,7 @@ async def lifespan(app):
     app.state.mcp_manager=manager
     async with manager.run():
         yield
-app=FastAPI(title="Noetfield Machines Open Core API",version="0.1.0a3",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
+app=FastAPI(title="Noetfield Machines Open Core API",version="0.1.0a5",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
         manager=scope["app"].state.mcp_manager
@@ -58,7 +59,7 @@ class Invocation(BaseModel):
     inputs:dict
 
 @app.get("/api/health")
-def health():return {"status":"ok","version":"0.1.0a3","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","public_controls":"bounded-v1","production_verified":False}
+def health():return {"status":"ok","version":"0.1.0a5","machines":len(TOOLS),"quote_check":True,"adoption_schema":"mos.adoption.v1","public_controls":"bounded-v1","source_sha":os.environ.get("VERCEL_GIT_COMMIT_SHA"),"production_verified":False}
 @app.get("/api/machines")
 def catalog():return SPEC
 @app.get("/api/examples/{machine}")
@@ -120,7 +121,7 @@ async def adoption_event(request:Request):
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
 @app.get("/.well-known/machines.json")
-def discovery():return {"name":"Noetfield Machines","version":"0.1.0a3","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT,"entity_name_pair_work":8000000,"decimal_digits":28,"decimal_exponent_min":-18,"decimal_exponent_max":18},"production_verified":False}
+def discovery():return {"name":"Noetfield Machines","version":"0.1.0a5","status":"public-alpha","catalog":"/api/machines","openapi":"/api/openapi.json","mcp":"/mcp","authentication":"none for bounded public alpha","limits":{"request_bytes":LIMIT,"entity_name_pair_work":8000000,"decimal_digits":28,"decimal_exponent_min":-18,"decimal_exponent_max":18},"production_verified":False}
 @app.get("/",include_in_schema=False)
 @app.get("/catalog",include_in_schema=False)
 @app.get("/playground",include_in_schema=False)

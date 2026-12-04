@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "fourth_amendment": {
+      "file": "fourth-amendment.txt"
+    }
+  },
+  "citations": [
+    {
+      "source_id": "fourth_amendment",
+      "quote": "no Warrants shall issue, but upon probable cause, supported by Oath or affirmation"
+    },
+    {
+      "source_id": "fourth_amendment",
+      "quote": "no Warrants shall issue, but upon reasonable suspicion, supported by Oath or affirmation"
+    }
+  ]
+}
