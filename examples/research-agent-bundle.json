@@ -1,0 +1,28 @@
+{
+  "sources": {
+    "report-a": {
+      "text": "Revenue grew 12%. Costs fell 4%."
+    },
+    "report-b": {
+      "text": "Revenue grew 21%."
+    }
+  },
+  "citations": [
+    {
+      "source_id": "report-a",
+      "quote": "Revenue grew 12%."
+    },
+    {
+      "source_id": "report-a",
+      "quote": "Revenue grew 21%."
+    },
+    {
+      "source_id": "report-b",
+      "quote": "Revenue grew 21%."
+    },
+    {
+      "source_id": "missing-report",
+      "quote": "Growth was 50%."
+    }
+  ]
+}
