@@ -3,10 +3,10 @@
 Free open-source instruments for people and agents. Lead with useful, reproducible work, disclose affiliation, invite honest criticism. No payment or sign-up for the public demo.
 
 ## Direct developer workflow
-- Browser: https://machines-open-core.vercel.app/quote-check?demo=1
+- Browser: https://mos.noetfield.com/quote-check?demo=1
 - Local: `uvx --from git+https://github.com/Noetfield-Systems/OPEN_CORE.git machines-quote-check --demo`
 - Agent Skills: `npx skills add Noetfield-Systems/OPEN_CORE --skill quote-check` (review skill and choose target agent; this installs instructions, not MCP credentials). Set DISABLE_TELEMETRY=1 to disable upstream installer telemetry.
-- Remote MCP: https://machines-open-core.vercel.app/mcp
+- Remote MCP: https://mos.noetfield.com/mcp
 - Registry identity: io.github.Noetfield-Systems/machines-open-core
 - GitHub Actions: [reusable check](../actions/quote-check/action.yml); use a reviewed commit.
 - [Reproducible case study](CASE-STUDY-QUOTE-INTEGRITY.md) and [source-bound integration](RESEARCH-AGENT-INTEGRATION.md).
@@ -28,10 +28,10 @@ Reddit: check current rules https://www.reddit.com/r/mcp/about/rules/ , https://
 ## LinkedIn draft
 A correct citation can still contain an incorrect quotation. MACHINES is a free open-source toolkit that checks exact quoted wording against supplied source text. The same check runs in a browser, local CLI, MCP and CI. Try it on one public document, and tell us what works or fails. No account required for the demo. Exact containment is not semantic fact-checking.
 
-https://machines-open-core.vercel.app/quote-check?demo=1
+https://mos.noetfield.com/quote-check?demo=1
 
 ## X draft
-A real source link can still hide an altered quote. MACHINES checks exact wording against supplied sources. Free, open-source, local CLI + MCP + CI. Try it on a public passage: https://machines-open-core.vercel.app/quote-check?demo=1
+A real source link can still hide an altered quote. MACHINES checks exact wording against supplied sources. Free, open-source, local CLI + MCP + CI. Try it on a public passage: https://mos.noetfield.com/quote-check?demo=1
 
 ## Reddit discussion topics (adapt to actual community rules)
 - MCP: structured output and reproducible exact-quote checking; ask where a literal checker complements existing toolchains.
