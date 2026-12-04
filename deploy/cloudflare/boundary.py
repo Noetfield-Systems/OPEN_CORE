@@ -24,12 +24,12 @@ def post(path,payload,pad=False):
     start=time.monotonic()
     req=urllib.request.Request(BASE+path,data=data,headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"MOS-boundary-QA"})
     try:
-        with opener.open(req,timeout=20) as res:status=res.status;raw=res.read(5_000_000)
-    except urllib.error.HTTPError as err:status=err.code;raw=err.read(4096)
+        with opener.open(req,timeout=20) as res:status=res.status;raw=res.read(5_000_000);headers=res.headers
+    except urllib.error.HTTPError as err:status=err.code;raw=err.read(4096);headers=err.headers
     elapsed=round((time.monotonic()-start)*1000)
     try:obj=json.loads(raw)
     except ValueError:obj={}
-    return status,obj,elapsed,size,len(data)
+    return status,obj,elapsed,size,len(data),headers
 s="Verified public fixture. "+"x"*261700
 cases={
  "quote_integrity":{"text":s,"quote":"Verified public fixture.","expected_sha256":hashlib.sha256(s.encode()).hexdigest()},
@@ -53,7 +53,7 @@ for name,data in cases.items():
     expected=invoke(name,data)
     for transport,path,payload in (("rest","/api/run/"+name,{"inputs":data}),("mcp","/mcp",mcp(name,data))):
         try:
-            status,out,ms,semantic_bytes,wire_bytes=post(path,payload,True)
+            status,out,ms,semantic_bytes,wire_bytes,_=post(path,payload,True)
             if transport=="rest":actual=out.get("result")
             else:actual=out.get("result",{}).get("structuredContent")
             ok=status==200 and actual==expected
@@ -62,14 +62,22 @@ for name,data in cases.items():
         except (OSError,ValueError) as exc:
             print("MOS_BOUNDARY_FAILURE",name,transport,type(exc).__name__,flush=True)
             failures.append(name+":"+transport)
-# At most 75 sequential cheap invalid requests, stop at the first denial.
-start=time.monotonic();statuses={}
+# Probe within a single fixed minute when practical; no traffic to the official domain.
+# Native rate limits are regional and approximate. Keep the hard 75-request cap.
+# A genuine 429 must carry the limiter-specific response, not an unrelated error.
+phase=time.time()%60
+if phase>10:time.sleep(60-phase+1)
+start=time.monotonic();window=int(time.time())//60;statuses={};pops=set();denial=False
 for i in range(75):
-    if time.monotonic()-start>45:break
-    code,*_=post("/api/quote-check",{"text":"","quotes":[]})
+    if time.monotonic()-start>45 or int(time.time())//60!=window:break
+    code,obj,_,_,_,headers=post("/api/quote-check",{"text":"","quotes":[]})
     statuses[code]=statuses.get(code,0)+1
-    if code==429:break
+    ray=headers.get("CF-Ray","")
+    if "-" in ray:pops.add(ray.rsplit("-",1)[1])
+    if code==429:
+        denial=obj.get("detail")=="Rate limited" and headers.get("Retry-After")=="60"
+        break
     if code!=400:break
-print("MOS_RATE_PROBE",json.dumps(statuses),flush=True)
+print("MOS_RATE_PROBE",json.dumps({"statuses":statuses,"elapsed_s":round(time.monotonic()-start,2),"observed_pops":sorted(pops),"same_fixed_minute":int(time.time())//60==window,"limiter_denial":denial}),flush=True)
 assert not failures,failures
-assert statuses.get(429,0)>0,"rate limit not observed in bounded probe; not proof of absence"
+assert denial,"Expected limiter-specific HTTP 429 not observed within bounded probe; acceptance incomplete"
