@@ -54,15 +54,21 @@ s=change(s,'"public_controls":"bounded-v1"','"public_controls":"bounded-v1","run
 (src/"app.py").write_text(s)
 p=pkg/"adoption.py"
 s=p.read_text()
-s=change(s,"import urllib.request","import asyncio\nfrom workers import fetch")
+s=change(s,"import urllib.request","import asyncio\nfrom js import fetch, Object\nfrom pyodide.ffi import to_js")
 s=change(s,"def forward(event: AdoptionEvent):","async def forward(event: AdoptionEvent):")
 start=s.index("    req=urllib.request.Request(")
 end=s.index('    if result.get("ok")',start)
 s=s[:start]+'''    async def send():
-        response=await fetch("https://platform.noetfield.com/api/analytics/event",method="POST",body=json.dumps(body),headers={"Content-Type":"application/json","Accept":"application/json"},redirect="error")
-        if response.status!=200: raise RuntimeError("Analytics unavailable")
+        response=await fetch("https://platform.noetfield.com/api/analytics/event",to_js({"method":"POST","body":json.dumps(body),"headers":{"Content-Type":"application/json","Accept":"application/json","User-Agent":"MOS-adoption-proxy/1"},"redirect":"error"},dict_converter=Object.fromEntries))
+        if response.status!=200:
+            print("MOS_ANALYTICS_UPSTREAM_HTTP",int(response.status),flush=True)
+            raise RuntimeError("Analytics unavailable")
         return json.loads((await response.text())[:4096])
-    result=await asyncio.wait_for(send(),timeout=4)
+    try:
+        result=await asyncio.wait_for(send(),timeout=8)
+    except Exception as exc:
+        print("MOS_ANALYTICS_FAILURE_TYPE",type(exc).__name__,flush=True)
+        raise RuntimeError("Analytics unavailable") from None
 '''+s[end:]
 p.write_text(s)
 (src/"entry.py").write_text('''"""Native Cloudflare entry; ASGI keeps the existing application and MCP SDK."""
