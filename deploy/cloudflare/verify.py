@@ -47,7 +47,7 @@ for attempt in range(20):
     time.sleep(2)
 else:raise RuntimeError("Cloudflare source release not available")
 assert h["runtime"]=="cloudflare-python" and h["machines"]==len(TOOLS) and h["public_controls"]=="bounded-v1"
-assert h["version"]=="0.1.0a4" and h["adoption_status"]=="paused"
+assert h["version"]=="0.1.0a5" and h["adoption_status"]=="paused"
 print("MOS_CF_SOURCE_PASS",args.sha,flush=True)
 for path in ("/","/connect","/catalog","/privacy","/terms","/quote-check","/docs"):
     html=request(path,raw=True)

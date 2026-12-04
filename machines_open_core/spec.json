@@ -42,7 +42,7 @@
       "limitations": [
         "No external source, authorship, freshness or semantic truth verification."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -185,7 +185,7 @@
       "limitations": [
         "Caller labels and source references are not independently verified. No buyer or budget confirmation or contact authority."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -292,7 +292,7 @@
       "limitations": [
         "Caller probabilities are uncalibrated; not a forecast or actual cash."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -350,7 +350,7 @@
       "limitations": [
         "Caller-provided URL is a label, not proof of origin. Lightweight extraction, not PDF parsing or browser rendering."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -440,7 +440,7 @@
       "limitations": [
         "Uncalibrated string similarity; does not establish legal identity or merge records."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
@@ -506,7 +506,7 @@
       "limitations": [
         "No embedding generation or semantic truth verification. Caller-supplied provenance not verified."
       ],
-      "version": "0.1.0a3",
+      "version": "0.1.0a5",
       "status": "public-alpha",
       "production_verified": false,
       "deterministic": true,
