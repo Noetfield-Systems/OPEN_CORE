@@ -1,0 +1,34 @@
+name: MACHINES source-bound verification
+description: Check explicitly supplied quotations in local cited files and optionally generate a count-only badge
+inputs:
+  bundle:
+    description: Local bundle JSON path in the checked-out workspace
+    required: true
+  badge:
+    description: Optional new SVG output path; no source excerpts
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        BUNDLE: ${{ inputs.bundle }}
+        BADGE: ${{ inputs.badge }}
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet "$GITHUB_ACTION_PATH/../..[documents]"
+        receipt="$(mktemp)"
+        trap 'rm -f "$receipt"' EXIT
+        args=("$BUNDLE")
+        if [ -n "$BADGE" ]; then args+=(--badge "$BADGE"); fi
+        set +e
+        machines verify "${args[@]}" > "$receipt" 2>/dev/null
+        code=$?
+        set -e
+        if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then echo "Invalid or unsupported verification input"; exit "$code"; fi
+        python -c 'import json,sys; r=json.load(open(sys.argv[1])); print("Exact quote matches: {found}/{checked}; failed: {failed}".format(**r))' "$receipt"
+        exit "$code"
