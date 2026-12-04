@@ -72,6 +72,9 @@ Official website: https://mos.noetfield.com. Remote MCP: `https://mos.noetfield.
 
 [Provider connections](https://mos.noetfield.com/connections) · [Provider setup and privacy](docs/PROVIDER-CONNECTIONS.md)
 
+## Public alpha acceptance
+[Resource bounds, privacy, terms, and reproducible release checks](docs/PUBLIC-ALPHA-ACCEPTANCE.md). [Privacy](https://mos.noetfield.com/privacy) · [Terms](https://mos.noetfield.com/terms). Hosted invocation counts are content-free; normal infrastructure metadata may exist. Local CLI has no telemetry.
+
 ## Adoption and privacy
 [Optional usage measurement, free-core commitment and distribution](docs/ADOPTION.md). Public source and quote content are not included in analytics. No payment is needed for any available public instrument.
 
