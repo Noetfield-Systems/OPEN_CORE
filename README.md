@@ -66,3 +66,6 @@ Remote MCP: `https://machines-open-core.vercel.app/mcp`. Public Alpha. See [laun
 [Release plan](docs/RELEASE-PLAN.md) · [Feedback ledger](docs/FEEDBACK.json) · [Changelog](CHANGELOG.md) · [Release tracker](https://github.com/Noetfield-Systems/OPEN_CORE/issues/2) · [Human usability study](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1). Automated scenarios are not human reviews.
 
 [Growth benchmark research and adoption experiments](docs/GROWTH-BENCHMARKS.md).
+
+## Research-agent integration
+[Source-bound quotation gate](docs/RESEARCH-AGENT-INTEGRATION.md) · [Runnable bundle example](examples/research_agent_gate.py). Check a quotation against its own cited source, including wrong-source and missing-source cases, before publication. Uses the existing local engine.
