@@ -1,8 +1,10 @@
 # MACHINES / OPEN_CORE
 
-**Catch wrong quotations before publishing — with open instruments for AI agents and humans.**
+**Catch wrong quotations before publishing — with free, open-source instruments for AI agents and humans.**
 
 [Live demo](https://machines-open-core.vercel.app/quote-check?demo=1) · [Connect MCP](https://machines-open-core.vercel.app/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
+
+[Reproducible case study](docs/CASE-STUDY-QUOTE-INTEGRITY.md) · [Try your own workflow and share honest feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/1)
 
 ## See a wrong quote get caught
 
@@ -33,7 +35,7 @@ machines --list
 
 Clone the repo to run `machines quote_integrity examples/quote.json`. Run `machines-mcp` for local stdio MCP. Configure your client with command `machines-mcp` and no args. See [Machine Spec](machines_open_core/spec.json), [integration guide](docs/INTEGRATIONS.md), and [evaluation](docs/EVALUATION.md).
 
-Free local execution. Hosted credits and premium services are planned, not live. PyPI and official marketplace approvals are not claimed.
+Free local execution and free public alpha for nonconfidential examples. No account or payment required to try the available instruments. PyPI and official marketplace approvals are not claimed.
 
 ## Test
 
