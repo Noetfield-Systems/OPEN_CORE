@@ -12,7 +12,7 @@ import subprocess
 import os
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
-from .quote_check import check_quotes
+from .quote_check import check_quotes, nearest_passage
 
 MAX_FILE=8*1024*1024
 MAX_TEXT=1_000_000
@@ -145,10 +145,22 @@ def verify(bundle,base):
                     if result["status"]=="found":
                         row.update(status="found",location={"kind":kind,"index":index,**result["location"]})
                         break
+        # Advisory comparison only, bounded across the first 10 units and 250k characters.
+        if row["status"]=="not_found" and len(citations)<=5 and not row["normalized_match"]:
+            budget=250000
+            best=None
+            for kind,index,value in doc["units"][:10]:
+                if budget<=0:break
+                value=value[:budget]
+                budget-=len(value)
+                candidate=nearest_passage(value,q)
+                if candidate and (best is None or candidate["similarity"]>best["similarity"]):
+                    best={**candidate,"kind":kind,"index":index}
+            row["nearby_passage"]=best
         rows.append(row)
     found=sum(r["status"]=="found" for r in rows)
     return {"checked":len(rows),"found":found,"failed":len(rows)-found,"citations":rows,
-            "limitations":["Literal containment in extracted text within one page or section, not factual truth or source authenticity.","Formatting-normalized matches are advisory, not exact passes. Cross-page quotes, OCR and contextual distortion are not resolved.","PDF page is physical page index; EPUB location is spine section, not a fixed page. Offsets refer to extracted Unicode text, not PDF coordinates.","A locally computed file digest does not establish independent provenance."]}
+            "limitations":["Literal containment in extracted text within one page or section, not factual truth or source authenticity.","Formatting-normalized matches are advisory, not exact passes. Cross-page quotes, OCR and contextual distortion are not resolved.","PDF page is physical page index; EPUB location is spine section, not a fixed page. Offsets refer to extracted Unicode text, not PDF coordinates.","A locally computed file digest does not establish independent provenance.","Advisory lexical comparison is limited to bundles of at most five citations and the first ten units or 250,000 characters per source; a suggestion is not a verified match."]}
 
 def render_report(result):
     esc=lambda v:html.escape(str(v),quote=True)
@@ -158,9 +170,13 @@ def render_report(result):
         excerpt=""
         if loc:
             excerpt=f'<p>{esc(loc["kind"])} {loc["index"]}, line {loc["line"]}, offset {loc["start"]}</p><pre>{esc(loc["before"])}<mark>{esc(loc["match"])}</mark>{esc(loc["after"])}</pre>'
+        nearby=row.get("nearby_passage")
+        if nearby:
+            changes="".join(f'<p><del>{esc(d["quote"] or "∅")}</del> → <ins>{esc(d["source"] or "∅")}</ins></p>' for d in nearby["changes"])
+            excerpt+=f'<p>Possible nearby wording (not verified): {esc(nearby["kind"])} {nearby["index"]}, line {nearby["line"]}, offset {nearby["start"]}</p><pre>{esc(nearby["passage"])}</pre>'+changes
         rows.append(f'<article><h2>{esc(row["status"])} · {esc(row["source_id"])}</h2><blockquote>{esc(row["quote"])}</blockquote>{excerpt}<small>Normalized match: {row["normalized_match"]}; file SHA-256: {esc(row.get("file_sha256","unavailable"))}</small></article>')
     limits="".join("<li>"+esc(x)+"</li>" for x in result["limitations"])
-    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>MACHINES | Local quote report</title><style>body{font:16px system-ui;max-width:900px;margin:48px auto;padding:0 20px;color:#17212e;background:#f5f6f8}article{background:white;border:1px solid #dce0e7;padding:20px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}mark{background:#c9edbb}small{color:#515b68}h1{font-size:38px}</style><h1>Quote verification</h1><p>'+str(result["found"])+" / "+str(result["checked"])+" exact matches</p><p>Local report. Review before sharing; source excerpts may be sensitive.</p>"+ "".join(rows)+"<h2>Limits</h2><ul>"+limits+"</ul><footer>Noetfield Machines · mos.noetfield.com</footer></html>"
+    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>MACHINES | Local quote report</title><style>body{font:16px system-ui;max-width:900px;margin:48px auto;padding:0 20px;color:#17212e;background:#f5f6f8}article{background:white;border:1px solid #dce0e7;padding:20px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}mark,ins{background:#c9edbb}del{background:#fce3e3}small{color:#515b68}h1{font-size:38px}</style><h1>Quote verification</h1><p>'+str(result["found"])+" / "+str(result["checked"])+" exact matches</p><p>Local report. Review before sharing; source excerpts may be sensitive.</p>"+ "".join(rows)+"<h2>Limits</h2><ul>"+limits+"</ul><footer>Noetfield Machines · mos.noetfield.com</footer></html>"
 
 def badge(result):
     passed=result["failed"]==0
