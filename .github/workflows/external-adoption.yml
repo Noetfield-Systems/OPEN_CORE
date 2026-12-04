@@ -43,3 +43,30 @@ jobs:
           set -e
           test "$rc" = 1
           python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/gate.json")); assert [c["status"] for c in r["citations"]]==["found","not_found","found","missing_source"]; assert r["failed"]==2; print("RESEARCH_AGENT_GATE_PASS: two valid, one misattributed, one missing source")'
+
+  skill-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Discover and install public skill in a disposable workspace
+        env:
+          DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/skill-consumer"
+          cd "$RUNNER_TEMP/skill-consumer"
+          npx --yes skills add Noetfield-Systems/OPEN_CORE --list
+          npx --yes skills add Noetfield-Systems/OPEN_CORE --skill quote-check -a claude-code -y
+          test -f .claude/skills/quote-check/SKILL.md
+          grep -q '^name: quote-check$' .claude/skills/quote-check/SKILL.md
+          echo SKILL_INSTALL_PASS
+  registry-readback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify published server identity and endpoint
+        run: |
+          set -euo pipefail
+          curl -fsSG 'https://registry.modelcontextprotocol.io/v0.1/servers' --data-urlencode 'search=io.github.Noetfield-Systems/machines-open-core' > "$RUNNER_TEMP/registry.json"
+          jq -e '.servers[] | select(.server.name == "io.github.Noetfield-Systems/machines-open-core" and (.server.remotes | any(.url == "https://machines-open-core.vercel.app/mcp"))) | .server | {name,version,remotes}' "$RUNNER_TEMP/registry.json"
