@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id);
 const paths=["home","catalog","playground","docs","integrations","benchmarks","connect","community","connections","quote-check"];
 const route=location.pathname.replace(/^\//,"")||"home";
+const canonical="https://mos.noetfield.com"+(paths.includes(route)&&route!=="home"?"/"+route:"/");
+document.querySelector('link[rel="canonical"]')?.setAttribute("href",canonical);
+document.querySelector('meta[property="og:url"]')?.setAttribute("content",canonical);
 for(const p of paths)$(p).hidden=p!==route;
 document.querySelectorAll(".navlinks a").forEach(a=>{if(a.pathname===location.pathname)a.setAttribute("aria-current","page")});
 let machines=[];
