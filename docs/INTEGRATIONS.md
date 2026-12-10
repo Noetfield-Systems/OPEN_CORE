@@ -8,7 +8,7 @@ Install `machines-open-core[mcp]` from the Git repository. Configure a compatibl
 The executable must be on the client's PATH. Local inputs are processed by the local package. Verify discovery and call `quote_integrity` with the documented example.
 
 ## Remote Streamable HTTP
-Endpoint: `https://mos.noetfield.com/mcp`. The implementation uses the official Python MCP SDK in stateless mode. Transport initialization, tools/list and tools/call have passed CI integration tests. Hosted REST/MCP parity was previously verified; named-client execution remains separate. Use only nonconfidential inputs with the public Alpha.
+Endpoint: `https://mos.noetfield.com/mcp`. The implementation uses the official Python MCP SDK in stateless mode. Transport initialization, tools/list and tools/call have passed CI integration tests. Hosted REST/MCP parity was previously verified; named-client execution remains separate. Use only nonconfidential inputs with the public Alpha.\n\nOrdinary browser, HEAD and search-crawler requests receive a human-readable HTTP 200 endpoint explainer with `X-Robots-Tag: noindex, nofollow`; the endpoint remains crawlable so search engines can read that directive, but it is not included in the human-page sitemap. MCP streaming GET requests must explicitly send `Accept: text/event-stream`. Standard MCP POST requests should send `Accept: application/json, text/event-stream`.
 
 ### Claude Code
 ```sh

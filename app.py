@@ -32,6 +32,19 @@ async def lifespan(app):
     async with manager.run():
         yield
 app=FastAPI(title="Noetfield Machines Open Core API",version="0.1.0a5",lifespan=lifespan,docs_url="/api/docs",redoc_url="/api/redoc",openapi_url="/api/openapi.json")
+def accepts_mcp_event_stream(value:str)->bool:
+    """Return true only when the client explicitly accepts the MCP SSE media type."""
+    for media_range in value.split(","):
+        media_type,*parameters=media_range.split(";")
+        if media_type.strip().lower()!="text/event-stream":
+            continue
+        quality=next((part.split("=",1)[1].strip() for part in parameters if part.strip().lower().startswith("q=")),"1")
+        try:
+            return float(quality)>0
+        except ValueError:
+            return False
+    return False
+
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
         manager=scope["app"].state.mcp_manager
@@ -42,6 +55,29 @@ class BoundedMCP:
                     headers.append((b"x-robots-tag",b"noindex, nofollow"))
                 message={**message,"headers":headers}
             await send(message)
+
+        # Googlebot, browsers and link-preview crawlers issue ordinary GET/HEAD
+        # requests, not MCP's required text/event-stream negotiation. Return a
+        # successful, explicitly non-indexable endpoint explainer for those
+        # requests; valid MCP streaming GETs continue to the official SDK.
+        request_headers={key.lower():value for key,value in scope.get("headers",[])}
+        accept=request_headers.get(b"accept",b"").decode("latin-1")
+        if scope["method"] in ("GET","HEAD") and not accepts_mcp_event_stream(accept):
+            page=("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+                  "<meta name='robots' content='noindex, nofollow'>"
+                  "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                  "<title>MACHINES remote MCP endpoint</title></head><body><main>"
+                  "<h1>MACHINES remote MCP endpoint</h1>"
+                  "<p>This URL is a remote Model Context Protocol (MCP) transport endpoint, "
+                  "not a browsable product page.</p>"
+                  "<p>Connect with an MCP-compatible client using "
+                  "<code>https://mos.noetfield.com/mcp</code>. MCP streaming GET requests "
+                  "must explicitly accept <code>text/event-stream</code>.</p>"
+                  "</main></body></html>")
+            response=HTMLResponse(page,status_code=200,headers={"Cache-Control":"no-store","Vary":"Accept"})
+            await response(scope,receive,noindex_send)
+            return
+
         if scope["method"]=="POST":
             chunks=[];size=0
             while True:
@@ -127,7 +163,9 @@ async def adoption_event(request:Request):
 
 @app.get("/robots.txt",response_class=PlainTextResponse,include_in_schema=False)
 def robots():
-    body="User-agent: *\nAllow: /\nDisallow: /mcp\n\nSitemap: https://mos.noetfield.com/sitemap.xml\n"
+    # Let crawlers fetch the MCP endpoint so they can observe its X-Robots-Tag noindex header.
+    # Blocking it here would hide the noindex directive and can leave a 4xx crawl report.
+    body="User-agent: *\nAllow: /\n\nSitemap: https://mos.noetfield.com/sitemap.xml\n"
     return PlainTextResponse(body,headers={"Cache-Control":"public, max-age=3600"})
 
 @app.get("/sitemap.xml",response_class=PlainTextResponse,include_in_schema=False)
