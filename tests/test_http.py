@@ -10,7 +10,8 @@ class HTTP(unittest.TestCase):
                 self.assertEqual(c.get(path).status_code,200,path)
             self.assertEqual(len(c.get("/api/machines").json()["machines"]),6)
             robots=c.get("/robots.txt")
-            self.assertIn("Disallow: /mcp",robots.text)
+            self.assertIn("Allow: /",robots.text)
+            self.assertNotIn("Disallow: /mcp",robots.text)
             self.assertIn("Sitemap: https://mos.noetfield.com/sitemap.xml",robots.text)
             sitemap=c.get("/sitemap.xml")
             self.assertIn("application/xml",sitemap.headers.get("content-type",""))
@@ -46,9 +47,23 @@ class HTTP(unittest.TestCase):
             self.assertEqual(r.status_code,200,r.text);self.assertEqual(r.json()["found"],2);self.assertEqual(r.json()["failed"],1)
             self.assertEqual(c.post("/api/quote-check",json={"text":"A","quotes":[]}).status_code,400)
 
-    def test_mcp_endpoint_is_not_a_search_page(self):
+    def test_mcp_endpoint_browser_and_crawler_requests_are_non_indexable_successes(self):
         with TestClient(app) as c:
-            r=c.get("/mcp")
-            self.assertEqual(r.status_code,406,r.text)
-            self.assertIn("text/event-stream",r.json()["error"]["message"])
-            self.assertEqual(r.headers.get("x-robots-tag"),"noindex, nofollow")
+            for headers in ({}, {"Accept":"text/html,application/xhtml+xml"}):
+                r=c.get("/mcp",headers=headers)
+                self.assertEqual(r.status_code,200,r.text)
+                self.assertIn("text/html",r.headers.get("content-type",""))
+                self.assertIn("not a browsable product page",r.text)
+                self.assertIn('name="robots" content="noindex, nofollow"',r.text)
+                self.assertEqual(r.headers.get("x-robots-tag"),"noindex, nofollow")
+                self.assertEqual(r.headers.get("cache-control"),"no-store")
+                self.assertEqual(r.headers.get("vary"),"Accept")
+            head=c.head("/mcp")
+            self.assertEqual(head.status_code,200)
+            self.assertEqual(head.headers.get("x-robots-tag"),"noindex, nofollow")
+            # The endpoint is crawlable so Google can read the noindex directive,
+            # but it remains deliberately absent from the human-page sitemap.
+            robots=c.get("/robots.txt")
+            self.assertNotIn("Disallow: /mcp",robots.text)
+            sitemap=c.get("/sitemap.xml").text
+            self.assertNotIn("<loc>https://mos.noetfield.com/mcp</loc>",sitemap)
