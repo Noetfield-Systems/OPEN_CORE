@@ -1,6 +1,8 @@
-# Noetfield Machines / OPEN_CORE
+# MACHINES by Noetfield Systems
 
-**Machines — The Evidence Layer for AI.** Catch wrong quotations before publishing with free, open-source instruments for AI agents and humans.
+**MACHINES — the evidence and instrument layer for AI agents.** Catch altered quotations, structure supplied evidence and inspect bounded commercial and economic signals with free, open-source tools for AI agents and humans.
+
+**Published and operated by Noetfield Systems Inc.** [Company profile](https://www.noetfield.com/applications/#portfolio-machines) · [Official MACHINES site](https://mos.noetfield.com) · [Open-source source](https://github.com/Noetfield-Systems/OPEN_CORE)
 
 [Public source demo](https://mos.noetfield.com/quote-check?demo=public) · [Synthetic quick demo](https://mos.noetfield.com/quote-check?demo=1) · [Connect MCP](https://mos.noetfield.com/connect) · [CI action](actions/quote-check/action.yml) · [Agent skill](skills/quote-check/SKILL.md) · [Feedback](https://github.com/Noetfield-Systems/OPEN_CORE/issues/new/choose)
 
