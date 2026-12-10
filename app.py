@@ -35,6 +35,13 @@ app=FastAPI(title="Noetfield Machines Open Core API",version="0.1.0a5",lifespan=
 class BoundedMCP:
     async def __call__(self,scope,receive,send):
         manager=scope["app"].state.mcp_manager
+        async def noindex_send(message):
+            if message["type"]=="http.response.start":
+                headers=list(message.get("headers",[]))
+                if not any(key.lower()==b"x-robots-tag" for key,_ in headers):
+                    headers.append((b"x-robots-tag",b"noindex, nofollow"))
+                message={**message,"headers":headers}
+            await send(message)
         if scope["method"]=="POST":
             chunks=[];size=0
             while True:
@@ -42,7 +49,7 @@ class BoundedMCP:
                 if event["type"]=="http.disconnect":return
                 chunk=event.get("body",b"");size+=len(chunk)
                 if size>LIMIT:
-                    await JSONResponse({"error":"payload too large"},status_code=413)(scope,receive,send);return
+                    await JSONResponse({"error":"payload too large"},status_code=413)(scope,receive,noindex_send);return
                 chunks.append(chunk)
                 if not event.get("more_body"):break
             body=b"".join(chunks);done=False
@@ -52,8 +59,8 @@ class BoundedMCP:
                     done=True
                     return {"type":"http.request","body":body,"more_body":False}
                 return await receive()
-            await manager.handle_request(scope,replay,send)
-        else: await manager.handle_request(scope,receive,send)
+            await manager.handle_request(scope,replay,noindex_send)
+        else: await manager.handle_request(scope,receive,noindex_send)
 app.router.routes.append(Route("/mcp",BoundedMCP(),methods=["POST","GET","DELETE"]))
 class Invocation(BaseModel):
     inputs:dict
@@ -117,6 +124,19 @@ async def adoption_event(request:Request):
         return JSONResponse(await run_in_threadpool(forward_adoption,event),headers={"Cache-Control":"no-store"})
     except Exception:
         raise HTTPException(503,"Analytics temporarily unavailable") from None
+
+@app.get("/robots.txt",response_class=PlainTextResponse,include_in_schema=False)
+def robots():
+    body="User-agent: *\nAllow: /\nDisallow: /mcp\n\nSitemap: https://mos.noetfield.com/sitemap.xml\n"
+    return PlainTextResponse(body,headers={"Cache-Control":"public, max-age=3600"})
+
+@app.get("/sitemap.xml",response_class=PlainTextResponse,include_in_schema=False)
+def sitemap():
+    # Only canonical, human-readable HTML pages belong in the search sitemap.
+    routes=("/", "/catalog", "/playground", "/quote-check", "/docs", "/integrations", "/benchmarks", "/connect", "/community", "/connections", "/privacy", "/terms")
+    entries="".join(f"<url><loc>https://mos.noetfield.com{path}</loc></url>" for path in routes)
+    xml='<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries + '</urlset>'
+    return PlainTextResponse(xml,media_type="application/xml",headers={"Cache-Control":"public, max-age=3600"})
 
 @app.get("/llms.txt",response_class=PlainTextResponse)
 def llms():return (ROOT/"web"/"llms.txt").read_text()
